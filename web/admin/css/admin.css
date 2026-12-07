@@ -2773,3 +2773,8 @@ html[data-theme="dark"] .admin-issue-list li.is-ok {
     flex-wrap: wrap;
   }
 }
+
+.admin-card > .admin-mode-toggle {
+  align-self: flex-start;
+  margin-bottom: 20px;
+}

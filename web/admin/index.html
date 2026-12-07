@@ -18,7 +18,7 @@
   <title>생기부 작성 · 관리자</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <link rel="stylesheet" href="/admin-static/css/style.css">
-  <link rel="stylesheet" href="/admin-static/css/admin.css?v=20261207h">
+  <link rel="stylesheet" href="/admin-static/css/admin.css?v=20261207i">
 </head>
 <body data-api-base="" data-assets-base="/admin-static">
   <div class="page admin-page">
@@ -86,16 +86,9 @@
         </nav>
         <div class="admin-main">
       <div id="panelWrite" class="admin-panel">
-        <div class="admin-page-head">
-          <h2 class="admin-page-title">작성</h2>
-          <div class="admin-mode-toggle" role="tablist" aria-label="작성 방식">
-            <button type="button" class="admin-mode-btn active" data-write-mode="single" role="tab" aria-selected="true">한 명</button>
-            <button type="button" class="admin-mode-btn" data-write-mode="class" role="tab" aria-selected="false">반 전체</button>
-          </div>
-        </div>
-
         <div id="writeSingle" class="admin-write-grid">
           <form id="singleForm" class="admin-card admin-single-form" autocomplete="off">
+            <div class="admin-mode-toggle" role="tablist" aria-label="작성 방식"><button type="button" class="admin-mode-btn active" data-write-mode="single" role="tab" aria-selected="true">한 명</button><button type="button" class="admin-mode-btn" data-write-mode="class" role="tab" aria-selected="false">반 전체</button></div>
             <span class="admin-field-label">종류</span>
             <div class="admin-chip-row" id="singleSectionChips" role="radiogroup" aria-label="종류">
               <label class="admin-chip-radio"><input type="radio" name="singleSection" value="행발" checked><span>행발</span></label>
@@ -189,6 +182,7 @@
 
         <div id="writeClass" hidden>
           <div class="admin-card admin-write-card">
+          <div class="admin-mode-toggle" role="tablist" aria-label="작성 방식"><button type="button" class="admin-mode-btn" data-write-mode="single" role="tab" aria-selected="false">한 명</button><button type="button" class="admin-mode-btn active" data-write-mode="class" role="tab" aria-selected="true">반 전체</button></div>
           <div class="admin-write-card-head">
             <h2>반 전체 작성</h2>
             <p id="usageText" class="admin-write-usage">이번 달 작성 횟수 확인 중…</p>
@@ -522,9 +516,6 @@
       </div>
 
       <div id="panelInspect" class="admin-panel" hidden>
-        <div class="admin-page-head">
-          <h2 class="admin-page-title">검사기</h2>
-        </div>
         <div class="admin-write-grid">
           <form id="inspectForm" class="admin-card" autocomplete="off">
             <div class="admin-field-row">
@@ -670,6 +661,6 @@
   </div>
   <div id="toast" class="toast"></div>
   <script src="/admin-static/js/theme.js?v=20260703"></script>
-  <script src="/admin-static/js/admin.js?v=20261207h"></script>
+  <script src="/admin-static/js/admin.js?v=20261207i"></script>
 </body>
 </html>
