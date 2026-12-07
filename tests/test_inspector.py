@@ -18,6 +18,21 @@ def test_inspect_text_detects_score() -> None:
     assert any(issue.code == "score" for issue in report.issues)
 
 
+@pytest.mark.parametrize(
+    ("text", "code"),
+    [
+        ("교내 토론대회에서 최우수상을 수상함.", "contest_award"),
+        ("TOEIC 900을 취득함.", "language_test"),
+        ("K-MOOC 강좌를 이수함.", "online_course"),
+        ("방과후 수업에 성실히 참여함.", "after_school"),
+        ("소논문을 작성함.", "thesis"),
+    ],
+)
+def test_inspect_text_detects_2026_banned_items(text: str, code: str) -> None:
+    report = inspect_text(text, section_key="세특:윤리와사상")
+    assert any(issue.code == code and issue.severity == "error" for issue in report.issues)
+
+
 def test_inspect_text_char_count_warning() -> None:
     long_text = "가" * 760
     report = inspect_text(long_text, section_key="세특:수학")

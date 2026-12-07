@@ -16,7 +16,7 @@ INSPECT_CATEGORIES: list[dict[str, Any]] = [
     {
         "id": "forbidden",
         "label": "금지 표현",
-        "description": "석차·점수·사교육·가정환경·외모·민감정보",
+        "description": "석차·점수·사교육·가정환경·외모·민감정보·대회·어학성적·방과후·소논문",
         "codes": {
             "ranking",
             "score",
@@ -24,6 +24,11 @@ INSPECT_CATEGORIES: list[dict[str, Any]] = [
             "family",
             "appearance",
             "health_sensitive",
+            "contest_award",
+            "language_test",
+            "online_course",
+            "after_school",
+            "thesis",
         },
     },
     {

@@ -22,6 +22,12 @@ FORBIDDEN_PATTERNS: list[tuple[str, str, str]] = [
     (r"가정환경|경제적\s*어려움|부모님\s*직업|맞벌이|한부모", "family", "가정환경·가족 사정은 기재하지 않습니다."),
     (r"외모|키가|몸무게|잘생|예쁘", "appearance", "외모 관련 기재는 피합니다."),
     (r"우울|자해|정신과|ADHD|장애", "health_sensitive", "건강·정신 민감 정보는 신중히 다루어야 합니다."),
+    # 2026 기재요령: 특기사항 입력 금지 항목
+    (r"대회|수상|입상|공모전", "contest_award", "대회 참여·수상 실적은 기재할 수 없습니다."),
+    (r"토익|토플|텝스|TOEIC|TOEFL|TEPS|HSK|JLPT|DELF|어학\s*성적|공인\s*어학", "language_test", "공인어학시험 성적은 기재할 수 없습니다."),
+    (r"K-?MOOC|무크|온라인\s*공개\s*강좌", "online_course", "온라인 공개강좌 이수 사실은 기재할 수 없습니다."),
+    (r"방과\s*후", "after_school", "방과후학교 활동은 기재할 수 없습니다."),
+    (r"소논문", "thesis", "소논문(연구보고서) 관련 사항은 기재할 수 없습니다 (예외 과목 제외)."),
 ]
 
 WARNING_PATTERNS: list[tuple[str, str, str]] = [
