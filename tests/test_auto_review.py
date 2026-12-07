@@ -36,6 +36,20 @@ def test_over_limit_is_revised_once():
     assert "NEIS 용량 초과" in gen.call_args.kwargs["user"]
 
 
+def test_warning_only_is_not_revised():
+    text = "반드시 성공할 학생임."  # 추측 표현 경고만
+    with patch.object(ar, "generate_text", return_value=text) as gen:
+        assert ar.write_and_review(section_key="행발", system="s", user="u") == text
+    assert gen.call_count == 1
+
+
+def test_real_name_is_revised():
+    with patch.object(ar, "generate_text", side_effect=["홍길동은 성실함.", "성실함."]) as gen:
+        result = ar.write_and_review(section_key="행발", system="s", user="u", student_names=["홍길동"])
+    assert result == "성실함."
+    assert gen.call_count == 2
+
+
 def test_worse_revision_keeps_original():
     first = "학원 수업도 성실히 들음."  # 금지 표현 1개
     worse = "학원과 과외를 병행함. " * 10  # 금지 표현 + 용량 초과

@@ -12,8 +12,13 @@ from .inspector.runner import inspect_text
 
 logger = logging.getLogger(__name__)
 
-# 고쳐 쓸 대상: 오류·경고. info(분량 부족 등)는 그대로 둔다.
-_REVISE_SEVERITIES = ("error", "warning")
+# 고쳐 쓸 대상: 오류(용량 초과·금지 항목)와 실명 노출. 나머지 경고·info는 그대로 둔다.
+_REVISE_SEVERITIES = ("error",)
+_REVISE_CODES = ("real_name",)
+
+
+def _needs_revise(issue) -> bool:
+    return issue.severity in _REVISE_SEVERITIES or issue.code in _REVISE_CODES
 
 
 def auto_revise_enabled() -> bool:
@@ -33,7 +38,7 @@ def volume_instruction(section_key: str) -> str:
 def _problems(report: InspectReport) -> list[str]:
     lines = []
     for issue in report.issues:
-        if issue.severity not in _REVISE_SEVERITIES:
+        if not _needs_revise(issue):
             continue
         detail = f" ({issue.detail})" if issue.detail else ""
         lines.append(f"- {issue.message}{detail}")
