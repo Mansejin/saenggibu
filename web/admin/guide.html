@@ -15,7 +15,7 @@
   <title>사용자 가이드 · 생기부 작성기</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <link rel="stylesheet" href="/admin-static/css/style.css">
-  <link rel="stylesheet" href="/admin-static/css/admin.css?v=20261207l">
+  <link rel="stylesheet" href="/admin-static/css/admin.css?v=20261207m">
   <link rel="stylesheet" href="/admin-static/css/guide.css?v=20260708q">
 </head>
 <body data-api-base="" data-assets-base="/admin-static" class="admin-guide-doc-page">
@@ -36,8 +36,8 @@
       </div>
       <div class="guide-hero">
         <h1>생기부 작성기 사용자 가이드</h1>
-        <p class="subtitle">과거 생기부 샘플의 문체를 학습하고, 학생 활동 메모를 바탕으로 행발·세특·창체 초안을 작성·검토하는 도구입니다. 이 문서는 설치부터 일상 사용, 개인정보 관리까지 전 과정을 안내합니다.</p>
-        <p class="guide-meta">문서 버전 v2.3.0 · 2026년 7월</p>
+        <p class="subtitle">메모만 넣으면 교사 문체에 맞춘 행발·세특·창체 초안을 쓰고, NEIS 용량과 2026 기재요령 금지 항목까지 검사합니다.</p>
+        <p class="guide-meta">문서 버전 v2.6.0 · 2026년 12월</p>
       </div>
     </header>
 
@@ -46,16 +46,17 @@
         <p class="guide-sidebar-title">이 문서의 내용</p>
         <ul class="guide-toc" id="guideToc">
           <li><a href="#intro">소개</a></li>
-          <li><a href="#why">제작 배경</a></li>
-          <li><a href="#how-it-works">작동 원리</a></li>
-          <li><a href="#ai-model">AI 모델</a></li>
+          <li><a href="#quickstart">빠른 시작</a></li>
           <li><a href="#overview">화면 구성</a></li>
-          <li><a href="#step1">내 스타일 — 샘플 학습</a></li>
-          <li><a href="#step2">내 스타일 — 스타일 가이드</a></li>
-          <li><a href="#step3">학생 목록</a></li>
+          <li><a href="#single">개별 작성</a></li>
+          <li><a href="#batch">일괄 작성</a></li>
+          <li><a href="#review">검토 목록</a></li>
+          <li><a href="#students">학생 목록</a></li>
           <li class="guide-toc-sub"><a href="#excel-io">엑셀 내보내기·불러오기</a></li>
-          <li><a href="#step4">작성·검토</a></li>
-          <li><a href="#detail">상세 편집·검사</a></li>
+          <li><a href="#style">내 스타일</a></li>
+          <li><a href="#inspector">검사기</a></li>
+          <li><a href="#rules">분량·기재요령 규칙</a></li>
+          <li><a href="#ai-model">AI 모델·크레딧</a></li>
           <li><a href="#privacy">개인정보·데이터</a></li>
           <li><a href="#faq">자주 묻는 질문</a></li>
           <li><a href="#troubleshoot">문제 해결</a></li>
@@ -66,86 +67,49 @@
 
         <section id="intro" class="guide-section">
           <h2>소개</h2>
-          <p><strong>생기부 작성기</strong>는 만세진이 교사용으로 만든 생활기록부 초안 작성 도구입니다. 공개 도구함에는 노출되지 않으며, 관리자 비밀번호로 로그인한 교사만 사용할 수 있습니다.</p>
-          <p>교사가 직접 할 일은 크게 네 가지입니다.</p>
-          <ol>
-            <li>예전에 작성한 생기부 샘플을 올려 <strong>문체·분량 패턴</strong>을 학습시킵니다.</li>
-            <li>학생별 <strong>활동 메모</strong>(행발·세특·창체)를 등록합니다.</li>
-            <li>영역별로 <strong>작성 시작</strong>을 실행합니다.</li>
-            <li>결과를 <strong>검사·수정</strong>한 뒤 NEIS에 옮깁니다.</li>
-          </ol>
-          <div class="guide-callout guide-callout-note">
-            <p class="guide-callout-title">참고</p>
-            <p>이 도구는 NEIS에 자동으로 붙여 넣지 않습니다. 작성·검토 후 교사가 직접 생활기록부 시스템에 입력해야 합니다.</p>
-          </div>
-        </section>
-
-        <section id="why" class="guide-section">
-          <h2>제작 배경</h2>
-          <p>생활기록부는 학생마다 비슷한 형식이지만, 문장 톤·분량·강조점은 담당 교사의 스타일을 반영해야 합니다. 매 학기 수십 명의 행발·세특·창체를 처음부터 쓰는 데는 시간이 많이 들고, 수행평가·활동 내용을 학생마다 반복 입력하는 작업도 부담이 됩니다.</p>
-          <p>생기부 작성기는 다음 문제를 줄이기 위해 만들어졌습니다.</p>
-          <ul>
-            <li>과거에 쓴 생기부의 <strong>문체를 매번 다시 맞추는</strong> 수고</li>
-            <li>활동 메모를 화면에서 <strong>한 명씩</strong> 입력·복사하는 시간</li>
-            <li>NEIS 글자수(바이트) 한도를 <strong>작성 후에야</strong> 확인하는 불편</li>
-            <li>초안을 여러 번 고칠 때 <strong>검토 기준</strong>이 들쭉날쭉한 점</li>
-          </ul>
-          <p>AI가 초안을 대신 쓰는 것이 아니라, <strong>교사의 스타일과 입력 메모를 반영한 초안</strong>을 빠르게 만든 뒤 교사가 최종 검토·수정하는 흐름을 전제로 합니다.</p>
-        </section>
-
-        <section id="how-it-works" class="guide-section">
-          <h2>작동 원리</h2>
-          <p>시스템은 크게 <strong>스타일 학습</strong>과 <strong>학생별 작성</strong> 두 축으로 동작합니다.</p>
+          <p><strong>생기부 작성기</strong>는 교사용 생활기록부 초안 작성 도구입니다. 관리자 비밀번호로 로그인해서 씁니다.</p>
           <div class="guide-flow-diagram" role="img" aria-label="작동 흐름">
-            <span class="guide-flow-step">과거 생기부 샘플</span>
+            <span class="guide-flow-step">활동 메모</span>
             <span class="guide-flow-arrow" aria-hidden="true">→</span>
-            <span class="guide-flow-step">문체·분량 분석</span>
-            <span class="guide-flow-arrow" aria-hidden="true">→</span>
-            <span class="guide-flow-step">스타일 가이드</span>
+            <span class="guide-flow-step">내 스타일 반영</span>
             <span class="guide-flow-arrow" aria-hidden="true">→</span>
             <span class="guide-flow-step">AI 작성</span>
             <span class="guide-flow-arrow" aria-hidden="true">→</span>
-            <span class="guide-flow-step">검사·수정</span>
+            <span class="guide-flow-step">자동 검수</span>
+            <span class="guide-flow-arrow" aria-hidden="true">→</span>
+            <span class="guide-flow-step">교사 검토·NEIS 입력</span>
           </div>
-          <h3>스타일 학습</h3>
-          <p>교사가 업로드한 xlsx·docx·tsv 등 샘플 파일에서 문장 길이, 자주 쓰는 표현, 항목별 분량을 분석합니다. 분석 결과는 <strong>스타일 가이드</strong> 텍스트로 저장되며, 이후 모든 AI 작성 프롬프트에 포함됩니다.</p>
-          <h3>학생 데이터</h3>
-          <p>학생 이름·학년·반·번호와 행발 메모, 과목별 세특(진로·수행평가·주제·활동), 창체(자율·동아리·진로) 메모가 서버에 구조화되어 저장됩니다. 일괄 작성 시 이 데이터와 스타일 가이드를 조합해 항목별 초안을 생성합니다.</p>
-          <h3>작성본 보관</h3>
-          <p>기본 설정에서는 AI가 만든 <strong>작성본은 브라우저에만</strong> 보관됩니다. 서버에는 학생 메모만 암호화 저장됩니다. 탭을 닫기 전 엑셀로 백업하는 것을 권장합니다.</p>
+          <ul>
+            <li><strong>사실 기반</strong> — 메모에 없는 활동·사상가·작품은 덧붙이지 않습니다.</li>
+            <li><strong>자동 검수</strong> — 작성 직후 NEIS 용량·금지 항목·실명·분량을 검사하고, 문제가 있으면 한 번 고쳐 씁니다.</li>
+            <li><strong>내 문체</strong> — 예전 생기부 샘플을 분석한 스타일 가이드가 모든 작성에 들어갑니다.</li>
+          </ul>
+          <div class="guide-callout guide-callout-note">
+            <p class="guide-callout-title">참고</p>
+            <p>NEIS에 자동으로 입력하지 않습니다. 검토한 뒤 교사가 직접 옮겨 넣으세요.</p>
+          </div>
         </section>
 
-        <section id="ai-model" class="guide-section">
-          <h2>AI 모델</h2>
-          <p>모든 AI 호출(샘플 분석, 메모 파싱, 생기부 작성)은 <strong>BAZE AI 게이트웨이</strong>를 거쳐 기본 <strong>Claude Sonnet 5.5</strong>로 처리합니다. 오른쪽 위 크레딧 게이지에서 Gemini 4 Argon으로 바꿀 수 있습니다. 작성 직후 NEIS 용량·금지 표현을 검사해 문제가 있으면 한 번 고쳐 씁니다.</p>
-          <div class="guide-table-wrap">
-            <table class="guide-table">
-              <thead>
-                <tr><th>용도</th><th>설명</th></tr>
-              </thead>
-              <tbody>
-                <tr><td>샘플 분석</td><td>업로드한 과거 생기부에서 문체·분량 패턴 추출</td></tr>
-                <tr><td>생기부 작성</td><td>학생 메모 + 스타일 가이드 → 행발·세특·창체 초안 생성</td></tr>
-                <tr><td>PII 마스킹</td><td>전화·이메일·주소 등은 API 전송 전 자동 마스킹 (<code>SGB_MASK_PII=1</code>)</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="guide-callout guide-callout-important">
-            <p class="guide-callout-title">중요</p>
-            <p>학생 메모 텍스트는 작성 시 BAZE AI 게이트웨이를 거쳐 AI 모델로 전송됩니다. 민감 정보는 최소한만 입력하고, 학교·교육청 지침을 따르세요.</p>
-          </div>
-          <h3>분량·글자수 규칙</h3>
-          <p>NEIS 입력란 바이트 한도는 <a href="https://github.com/hjh010501/neis-counter" target="_blank" rel="noopener">neis-counter</a> 규칙을 따릅니다.</p>
-          <ul>
-            <li><strong>행발</strong> — 900바이트</li>
-            <li><strong>세특·창체</strong> — 1,500바이트</li>
-          </ul>
-          <p>상세 편집 화면과 검사 기능에서 공백 제외·포함 글자 수와 바이트를 함께 표시합니다.</p>
+        <section id="quickstart" class="guide-section">
+          <h2>빠른 시작</h2>
+          <h3>한 학생만 바로 쓸 때</h3>
+          <ol class="guide-steps">
+            <li><strong>작성하기 › 개별 작성</strong>에서 종류를 고릅니다.</li>
+            <li>메모를 넣고 <strong>작성하기</strong>를 누릅니다.</li>
+            <li>결과를 확인하고 <strong>복사</strong>해 NEIS에 붙여 넣습니다.</li>
+          </ol>
+          <h3>반 전체를 쓸 때</h3>
+          <ol class="guide-steps">
+            <li><strong>내 스타일</strong>에서 예전 생기부 샘플을 올리고 분석합니다. 처음 한 번이면 됩니다.</li>
+            <li><strong>학생 목록</strong>에서 학생과 메모를 등록합니다. 엑셀로 한 번에 넣을 수도 있습니다.</li>
+            <li><strong>작성하기 › 일괄 작성</strong>에서 영역을 고르고 <strong>작성 시작</strong>을 누릅니다.</li>
+            <li><strong>검토 목록</strong>에서 학생별로 열어 고치고, <strong>작성본 엑셀</strong>로 백업합니다.</li>
+          </ol>
         </section>
 
         <section id="overview" class="guide-section">
           <h2>화면 구성</h2>
-          <p>로그인하면 왼쪽 메뉴에서 작성하기, 검토 목록, 학생 목록, 내 스타일, 검사기를 고릅니다.</p>
+          <p>왼쪽 메뉴에서 화면을 고릅니다. 메뉴 아래에는 크레딧 게이지와 작성 모델 선택이 있습니다.</p>
           <div class="guide-ui-demo" aria-hidden="true">
             <p class="guide-ui-demo-label">화면 예시 — 메뉴</p>
             <div class="guide-ui-demo-inner">
@@ -164,331 +128,152 @@
                 <tr><th>메뉴</th><th>역할</th></tr>
               </thead>
               <tbody>
-                <tr><td>작성하기</td><td>개별 작성: 메모만 넣고 바로 작성·복사 / 일괄 작성: 등록한 학생을 영역별로 한 번에 작성. 목표 분량·원하는 방향 지정</td></tr>
-                <tr><td>검토 목록</td><td>작성본 확인·수정, 이전·다음 학생 이동, 작성본 엑셀</td></tr>
-                <tr><td>학생 목록</td><td>작성 항목 선택, 학생·메모 등록, 엑셀 일괄 반영</td></tr>
-                <tr><td>내 스타일</td><td>과거 생기부 샘플 업로드·분석, 스타일 가이드 확인·수정</td></tr>
-                <tr><td>검사기</td><td>붙여 넣은 문장의 NEIS 용량·금지 항목·실명 검사</td></tr>
+                <tr><td>작성하기 › 개별 작성</td><td>학생 등록 없이 메모만 넣고 한 편 작성·복사</td></tr>
+                <tr><td>작성하기 › 일괄 작성</td><td>등록한 학생을 영역별로 한 번에 작성</td></tr>
+                <tr><td>검토 목록</td><td>작성본 열기·수정·검사, 이전·다음 학생 이동, 작성본 엑셀</td></tr>
+                <tr><td>학생 목록</td><td>학생·메모 등록, 작성 항목 선택, 엑셀 내보내기·불러오기</td></tr>
+                <tr><td>내 스타일</td><td>예전 생기부 샘플 학습, 스타일 가이드 확인·수정</td></tr>
+                <tr><td>검사기</td><td>붙여 넣은 문장의 용량·금지 항목·실명 검사</td></tr>
               </tbody>
             </table>
           </div>
-          <p>하단에는 <strong>개인정보</strong>, <strong>버그 신고</strong>, <strong>패치 노트</strong>, <strong>로그아웃</strong> 링크가 있습니다.</p>
+          <p>화면 아래에는 <strong>가이드</strong>, <strong>개인정보</strong>, <strong>버그 신고</strong>, <strong>패치 노트</strong>, <strong>로그아웃</strong>이 있습니다. 오른쪽 위 스위치로 다크 모드를 켤 수 있습니다.</p>
         </section>
 
-        <section id="step1" class="guide-section">
-          <h2>내 스타일 — 샘플 학습</h2>
-          <p>담당 교사가 예전에 작성한 생기부 파일을 올려 문체와 분량 패턴을 학습합니다. 학기 초 한 번, 또는 문체를 바꿀 때 실행하면 됩니다.</p>
+        <section id="single" class="guide-section">
+          <h2>개별 작성</h2>
+          <p>학생을 등록하지 않고 메모만으로 한 편을 바로 씁니다. 결과는 저장되지 않으니 다른 화면으로 가기 전에 복사하세요.</p>
           <div class="guide-ui-demo" aria-hidden="true">
-            <p class="guide-ui-demo-label">화면 예시 — 스타일 학습</p>
+            <p class="guide-ui-demo-label">화면 예시 — 행발 특성 칩</p>
             <div class="guide-ui-demo-inner">
-              <div class="admin-card">
-                <h2 style="font-size:1.125rem;margin:0 0 8px">스타일 학습</h2>
-                <div class="admin-toolbar-row">
-                  <button class="admin-btn secondary admin-btn-sm" type="button" tabindex="-1">파일 선택</button>
-                  <span class="admin-file-name">xlsx, docx, tsv</span>
-                  <button class="admin-btn admin-btn-sm" type="button" tabindex="-1">분석 시작</button>
+              <div class="admin-trait-groups">
+                <div class="admin-trait-row">
+                  <span class="admin-trait-name">학교생활</span>
+                  <div class="admin-trait-chips">
+                    <span class="admin-trait-chip is-on">성실함</span>
+                    <span class="admin-trait-chip">책임감 있음</span>
+                    <span class="admin-trait-chip">규칙을 잘 지킴</span>
+                    <span class="admin-trait-chip is-growth">지각이 잦음</span>
+                  </div>
+                </div>
+                <div class="admin-trait-row">
+                  <span class="admin-trait-name">교우관계</span>
+                  <div class="admin-trait-chips">
+                    <span class="admin-trait-chip is-on">배려심 있음</span>
+                    <span class="admin-trait-chip">협력을 잘함</span>
+                    <span class="admin-trait-chip is-growth">교우관계 개선 필요</span>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
           <ol class="guide-steps">
-            <li><strong>파일 선택</strong> — xlsx, docx, tsv 등 여러 파일을 한 번에 고르면 바로 올라갑니다.</li>
-            <li><strong>분석 시작</strong> — AI가 샘플을 읽고 스타일 가이드를 생성합니다. 끝나면 아래 스타일 가이드에 채워집니다.</li>
+            <li><strong>종류</strong> — 행발, 세특, 자율, 동아리, 봉사, 진로 중 하나를 고릅니다.</li>
+            <li><strong>메모</strong>
+              <ul>
+                <li>행발: 특성 칩을 누르면 학생 특성 칸에 들어갑니다. 주황색 칩은 성장이 필요한 부분으로, 변화 가능성 중심으로 씁니다. 칩 없이 직접 적어도 됩니다.</li>
+                <li>세특: 과목은 필수입니다. 진로, 수행평가 형식, 주제, 활동 내용을 적고 <strong>성취기준 찾기</strong>로 관련 교육과정 성취기준을 확인할 수 있습니다.</li>
+                <li>창체: 맡은 역할, 활동 과정, 배운 점을 적습니다.</li>
+              </ul>
+            </li>
+            <li><strong>목표 분량</strong> — 슬라이더로 바이트 상한을 정합니다. 목표보다 150바이트 아래까지를 적정 범위로 보고, 모자라면 자동으로 늘려 씁니다.</li>
+            <li><strong>원하는 방향</strong> (선택) — 「담백하게」, 「탐구 과정 → 근거 → 역량 순서로」처럼 문체·구성을 적습니다. 메모에 없는 사실을 만들라는 요청은 따르지 않습니다.</li>
+            <li><strong>작성하기</strong> — 30초~1분 걸립니다.</li>
           </ol>
+          <h3>결과 카드</h3>
+          <div class="guide-ui-demo" aria-hidden="true">
+            <p class="guide-ui-demo-label">화면 예시 — 바이트 막대</p>
+            <div class="guide-ui-demo-inner">
+              <div class="admin-byte-meter" data-state="ok">
+                <div class="admin-byte-bar"><span class="admin-byte-fill" style="width:93%"></span><span class="admin-byte-target" style="left:89%;width:10%"></span></div>
+                <div class="admin-byte-label">1,398B · 목표 1,340B~1,490B · 한도 1,500B</div>
+              </div>
+              <ul class="admin-issue-list"><li class="is-ok">문제 없음</li></ul>
+            </div>
+          </div>
+          <ul>
+            <li><strong>바이트 막대</strong> — 진한 구간이 목표 범위입니다. 본문을 고치면 바로 다시 계산됩니다.</li>
+            <li><strong>복사</strong> — 본문을 클립보드에 복사합니다.</li>
+            <li><strong>다시 검사</strong> — 고친 본문을 다시 검사합니다.</li>
+            <li><strong>다시 작성</strong> — 같은 메모로 새로 씁니다.</li>
+          </ul>
           <div class="guide-callout guide-callout-tip">
             <p class="guide-callout-title">팁</p>
-            <p>샘플에는 학생 실명·주민번호 등 식별 정보를 넣지 마세요. 익명화한 예시 파일을 사용하는 것이 좋습니다.</p>
+            <p>이름을 모르는 상태로 쓰기 때문에 실명 검사를 하지 않습니다. 메모에는 이름 대신 「학생」이라고 적으세요.</p>
           </div>
         </section>
 
-        <section id="step2" class="guide-section">
-          <h2>내 스타일 — 스타일 가이드</h2>
-          <p>샘플 학습에서 생성된 <strong>스타일 가이드</strong>를 확인하고, 원하는 톤으로 직접 수정할 수 있습니다. 분석이 끝나면 아래처럼 문장 규칙이 자동으로 채워지며, 저장하면 이후 모든 AI 작성 프롬프트에 포함됩니다.</p>
-          <div class="guide-ui-demo guide-ui-demo--interactive" id="guideStyleDemo">
-            <p class="guide-ui-demo-label">화면 예시 — 스타일 가이드 (분석 후 자동 작성)</p>
-            <div class="guide-ui-demo-inner">
-              <div class="admin-field">
-                <label for="guideStyleTypewriter">스타일 가이드</label>
-                <div class="guide-style-typewriter-wrap">
-                  <textarea id="guideStyleTypewriter" class="admin-textarea guide-style-typewriter" rows="8" readonly aria-label="스타일 가이드 예시"></textarea>
-                </div>
-                <p class="guide-style-typewriter-hint">※ 실제 화면에서는 <strong>분석 시작</strong> 직후 위와 같이 가이드 텍스트가 생성·표시됩니다.</p>
-              </div>
-              <div class="admin-actions admin-actions-end">
-                <button class="admin-btn" type="button" tabindex="-1">저장</button>
-              </div>
-            </div>
-          </div>
-          <p>예시 프롬프트에 자주 들어가는 지시: 「서술체 사용」, 「활동 나열보다 태도·성장 강조」, 「문단당 3~4문장」, 「행발·세특 분량 목표」 등. 구체적으로 적을수록 결과가 안정적입니다.</p>
-        </section>
-
-        <section id="step3" class="guide-section">
-          <h2>학생 목록</h2>
-          <p>작성할 항목을 선택한 뒤, 학생 기본 정보와 메모를 입력합니다.</p>
-          <h3>작성할 항목</h3>
-          <p>행발·세특·자율·동아리·진로 중 필요한 항목을 선택합니다. 선택한 항목에 해당하는 메모 입력란만 표시됩니다.</p>
-          <div class="guide-ui-demo" aria-hidden="true">
-            <p class="guide-ui-demo-label">화면 예시 — 작성할 항목</p>
-            <div class="guide-ui-demo-inner">
-              <div class="admin-write-segments" role="presentation">
-                <label class="admin-write-seg"><input type="checkbox" checked disabled><span class="admin-write-seg-label">행발</span></label>
-                <label class="admin-write-seg"><input type="checkbox" disabled><span class="admin-write-seg-label">세특</span></label>
-                <label class="admin-write-seg"><input type="checkbox" disabled><span class="admin-write-seg-label">자율</span></label>
-                <label class="admin-write-seg"><input type="checkbox" disabled><span class="admin-write-seg-label">동아리</span></label>
-                <label class="admin-write-seg"><input type="checkbox" disabled><span class="admin-write-seg-label">진로</span></label>
-              </div>
-            </div>
-          </div>
-          <h3>학생 추가</h3>
-          <p>이름·학년·반·번호를 입력하고, 선택한 항목의 메모를 작성한 뒤 <strong>학생 추가</strong>를 누릅니다.</p>
-          <ul>
-            <li><strong>세특</strong> — 과목명은 필수입니다. 진로·수행평가 형식·주제·활동 내용을 입력할 수 있습니다.</li>
-            <li><strong>행발</strong> — 태도·성품·대인관계 등 관찰 메모를 적습니다.</li>
-            <li><strong>창체</strong> — 자율·동아리·진로 활동 메모를 각각 입력합니다.</li>
-          </ul>
-          <p>등록된 학생 목록 왼쪽 <strong>체크박스</strong>로 여러 명을 고른 뒤, <strong>선택 삭제</strong> 또는 <strong>전체 초기화</strong>를 실행할 수 있습니다. 각 행의 <strong>메모</strong>·<strong>삭제</strong> 버튼으로 한 명씩 다룰 수도 있습니다.</p>
-          <div class="guide-ui-demo" aria-hidden="true">
-            <p class="guide-ui-demo-label">화면 예시 — 등록된 학생 목록 (더미 3명)</p>
-            <div class="guide-ui-demo-inner">
-              <div class="admin-samples-toolbar" style="margin:0">
-                <div class="admin-samples-toolbar-left">
-                  <span class="admin-samples-count">3명</span>
-                  <span class="admin-samples-selected">1명 선택됨</span>
-                </div>
-                <div class="admin-samples-toolbar-right">
-                  <label class="admin-check">
-                    <input type="checkbox" class="admin-check-input" disabled>
-                    <span class="admin-check-box" aria-hidden="true"></span>
-                    <span class="admin-check-text">전체 선택</span>
-                  </label>
-                  <button class="admin-btn danger admin-btn-sm" type="button" tabindex="-1">선택 삭제</button>
-                  <button class="admin-btn danger admin-btn-sm" type="button" tabindex="-1">전체 초기화</button>
-                </div>
-              </div>
-              <div class="guide-ui-demo-table-wrap">
-                <table class="admin-table admin-student-table">
-                  <thead>
-                    <tr>
-                      <th class="sample-select-cell" aria-label="선택"></th>
-                      <th>학생</th>
-                      <th>상태</th>
-                      <th>작성 항목</th>
-                      <th></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td class="sample-select-cell">
-                        <label class="admin-check admin-check-row" title="선택">
-                          <input class="admin-check-input" type="checkbox" checked disabled>
-                          <span class="admin-check-box" aria-hidden="true"></span>
-                        </label>
-                      </td>
-                      <td>2-3 5번 김민수</td>
-                      <td><span class="status-pill status-pending">대기</span></td>
-                      <td>행발, 세특</td>
-                      <td class="admin-row-actions">
-                        <button class="admin-btn secondary admin-btn-sm" type="button" tabindex="-1">메모</button>
-                        <button class="admin-btn secondary admin-btn-sm" type="button" tabindex="-1">작성</button>
-                        <button class="admin-btn danger admin-btn-sm" type="button" tabindex="-1">삭제</button>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="sample-select-cell">
-                        <label class="admin-check admin-check-row" title="선택">
-                          <input class="admin-check-input" type="checkbox" disabled>
-                          <span class="admin-check-box" aria-hidden="true"></span>
-                        </label>
-                      </td>
-                      <td>2-3 12번 이서연</td>
-                      <td><span class="status-pill status-partial">일부 완료</span></td>
-                      <td>행발, 세특, 자율</td>
-                      <td class="admin-row-actions">
-                        <button class="admin-btn secondary admin-btn-sm" type="button" tabindex="-1">메모</button>
-                        <button class="admin-btn secondary admin-btn-sm" type="button" tabindex="-1">추가 작성</button>
-                        <button class="admin-btn danger admin-btn-sm" type="button" tabindex="-1">삭제</button>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="sample-select-cell">
-                        <label class="admin-check admin-check-row" title="선택">
-                          <input class="admin-check-input" type="checkbox" disabled>
-                          <span class="admin-check-box" aria-hidden="true"></span>
-                        </label>
-                      </td>
-                      <td>2-3 18번 박지훈</td>
-                      <td><span class="status-pill status-done">완료</span></td>
-                      <td>행발, 세특</td>
-                      <td class="admin-row-actions">
-                        <button class="admin-btn secondary admin-btn-sm" type="button" tabindex="-1">메모</button>
-                        <button class="admin-btn secondary admin-btn-sm" type="button" tabindex="-1">검토</button>
-                        <button class="admin-btn danger admin-btn-sm" type="button" tabindex="-1">삭제</button>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="excel-io" class="guide-section">
-          <h2>엑셀·TSV 내보내기 / 불러오기</h2>
-          <p>학생 목록 화면 하단 <strong>등록된 학생</strong> 영역에서 여러 학생 정보를 파일로보내고, 수정·추가한 뒤 다시 일괄 불러올 수 있습니다.</p>
-          <div class="guide-ui-demo" aria-hidden="true">
-            <p class="guide-ui-demo-label">화면 예시 — 등록된 학생</p>
-            <div class="guide-ui-demo-inner">
-              <div class="admin-section-head" style="margin-bottom:8px">
-                <h2 style="font-size:1.125rem;margin:0">등록된 학생</h2>
-                <div class="admin-registry-actions">
-                  <button class="admin-btn secondary admin-btn-sm" type="button" tabindex="-1">TSV 내보내기</button>
-                  <button class="admin-btn secondary admin-btn-sm" type="button" tabindex="-1">엑셀 내보내기</button>
-                </div>
-              </div>
-              <div class="admin-registry-import" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-                <button class="admin-btn secondary admin-btn-sm" type="button" tabindex="-1">파일 선택</button>
-                <span class="admin-file-name">tsv, csv, xlsx</span>
-                <button class="admin-btn admin-btn-sm" type="button" tabindex="-1">가져오기</button>
-              </div>
-            </div>
-          </div>
-          <h3>기대 효과</h3>
-          <ul>
-            <li>화면에서 학생별로 반복 클릭·입력하는 시간 절감</li>
-            <li>수행평가 등 동일·유사 내용의 반복 복사·붙여넣기 감소</li>
-            <li>엑셀에서 여러 학생을 한 번에 작성 후 일괄 반영</li>
-          </ul>
-          <h3>보내기 / 불러오기 대상</h3>
-          <p><strong>학생 기본 정보 + 입력 메모</strong>만 포함됩니다. AI 작성 완료본은 포함되지 않습니다.</p>
-          <h3>사용 방법</h3>
-          <ol class="guide-steps">
-            <li><strong>엑셀 내보내기</strong> — 현재 등록된 학생을 프로그램이 인식하는 형식으로 저장합니다.</li>
-            <li><strong>엑셀에서 작성</strong> — 학생 정보를 수정·추가합니다. 셀 크기는 변경해도 되지만, <strong>열 이름(헤더)·열 구조는 변경하면 안 됩니다</strong>.</li>
-            <li><strong>가져오기</strong> — 저장한 파일을 선택하고 가져오기를 실행합니다.</li>
-          </ol>
-          <h3>중복 학생 처리</h3>
-          <p>이미 등록된 학생과 겹치면(이름·학년·반·번호 기준) 다음 중 선택합니다.</p>
-          <div class="guide-ui-demo" aria-hidden="true">
-            <p class="guide-ui-demo-label">화면 예시 — 중복 처리</p>
-            <div class="guide-ui-demo-inner">
-              <fieldset class="admin-import-mode" style="border:none;margin:0;padding:0">
-                <legend style="font-weight:600;margin-bottom:8px">중복 학생 처리</legend>
-                <label class="admin-import-mode-option" style="display:block;margin-bottom:6px"><input type="radio" checked disabled> <span>건너뛰기 — 기존 학생 유지</span></label>
-                <label class="admin-import-mode-option" style="display:block;margin-bottom:6px"><input type="radio" disabled> <span>덮어쓰기 — 메모·정보 갱신 (작성본 유지)</span></label>
-                <label class="admin-import-mode-option" style="display:block"><input type="radio" disabled> <span>새로 추가 — 중복도 별도 등록</span></label>
-              </fieldset>
-            </div>
-          </div>
-          <div class="guide-table-wrap">
-            <table class="guide-table">
-              <thead><tr><th>옵션</th><th>설명</th></tr></thead>
-              <tbody>
-                <tr><td>건너뛰기</td><td>기존 학생 유지, 중복 행 무시</td></tr>
-                <tr><td>덮어쓰기</td><td>메모·정보 갱신 (기존 AI 작성본 유지)</td></tr>
-                <tr><td>새로 추가</td><td>중복 여부와 관계없이 별도 등록</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section id="step4" class="guide-section">
-          <h2>작성·검토</h2>
-          <p>등록된 학생에 대해 영역별로 작성 시작을 실행하고, 결과를 검토합니다.</p>
-          <h3>일괄 작성</h3>
-          <p>작성할 영역(행발·세특·자율·동아리·진로)을 선택한 뒤 <strong>작성 시작</strong>을 실행합니다. <strong>전체</strong>를 고르면 학생마다 학생 목록에서 고른 항목을 한 번에 작성합니다.</p>
+        <section id="batch" class="guide-section">
+          <h2>일괄 작성</h2>
+          <p>학생 목록에 등록한 학생을 한 번에 씁니다. 여러 학생과 세특 여러 과목을 동시에 작성합니다.</p>
           <div class="guide-ui-demo" aria-hidden="true">
             <p class="guide-ui-demo-label">화면 예시 — 일괄 작성</p>
             <div class="guide-ui-demo-inner">
               <div class="admin-card admin-write-card">
                 <div class="admin-write-card-head">
                   <h2 style="font-size:1.125rem;margin:0">일괄 작성</h2>
-                  <p class="admin-write-usage">이번 달 작성 횟수: —</p>
+                  <p class="admin-write-usage">이번 달 32건 작성</p>
                 </div>
                 <div class="admin-write-segments" role="presentation">
-                  <label class="admin-write-seg"><input type="radio" checked disabled><span class="admin-write-seg-label">행발</span></label>
-                  <label class="admin-write-seg"><input type="radio" disabled><span class="admin-write-seg-label">세특</span></label>
+                  <label class="admin-write-seg"><input type="radio" disabled><span class="admin-write-seg-label">전체</span></label>
+                  <label class="admin-write-seg"><input type="radio" disabled><span class="admin-write-seg-label">행발</span></label>
+                  <label class="admin-write-seg"><input type="radio" checked disabled><span class="admin-write-seg-label">세특</span></label>
                   <label class="admin-write-seg"><input type="radio" disabled><span class="admin-write-seg-label">자율</span></label>
                   <label class="admin-write-seg"><input type="radio" disabled><span class="admin-write-seg-label">동아리</span></label>
                   <label class="admin-write-seg"><input type="radio" disabled><span class="admin-write-seg-label">진로</span></label>
                 </div>
-                <button class="admin-btn admin-write-cta" type="button" tabindex="-1">작성 시작</button>
+                <p class="admin-muted admin-class-summary">작성할 학생 24명 · 항목 41개</p>
+                <button class="admin-btn admin-write-cta" type="button" tabindex="-1">세특 작성 시작</button>
               </div>
             </div>
           </div>
-          <p>작성이 진행되는 동안 팝업으로 진행 상태가 표시됩니다. 학생 수와 항목에 따라 수 분이 걸릴 수 있습니다.</p>
-          <h3>검토 목록</h3>
-          <p>작성이 끝난 학생은 검토 목록에 나타납니다. 왼쪽 체크박스로 여러 명을 선택해 <strong>선택 삭제</strong>·<strong>전체 초기화</strong>할 수 있고, 학생 이름 옆 <strong>열기</strong>로 상세 편집으로 이동합니다.</p>
+          <ul>
+            <li><strong>전체</strong> — 학생마다 학생 목록에서 고른 작성 항목을 모두 씁니다.</li>
+            <li><strong>영역 하나</strong> — 그 영역만 씁니다. 이때 <strong>목표 분량</strong> 슬라이더가 나타납니다.</li>
+            <li><strong>원하는 방향</strong> — 모든 학생에게 똑같이 적용됩니다.</li>
+            <li>이미 쓴 항목은 다시 쓰지 않고, 남은 항목만 씁니다.</li>
+          </ul>
+          <p>진행 중에는 팝업에 진행률이 표시됩니다. 학생 수에 따라 몇 분 걸리며, 끝날 때까지 창을 닫지 마세요.</p>
+        </section>
+
+        <section id="review" class="guide-section">
+          <h2>검토 목록</h2>
+          <p>작성이 끝난 학생이 모입니다. <strong>열기</strong>를 누르면 상세 편집 화면으로 들어갑니다.</p>
           <div class="guide-ui-demo" aria-hidden="true">
-            <p class="guide-ui-demo-label">화면 예시 — 검토 목록 (더미 3명)</p>
+            <p class="guide-ui-demo-label">화면 예시 — 검토 목록 (예시 학생)</p>
             <div class="guide-ui-demo-inner">
               <div class="admin-samples-toolbar" style="margin:0">
                 <div class="admin-samples-toolbar-left">
                   <span class="admin-samples-count">3명</span>
-                  <span class="admin-samples-selected">1명 선택됨</span>
                 </div>
                 <div class="admin-samples-toolbar-right">
                   <button class="admin-btn secondary admin-btn-sm" type="button" tabindex="-1">전체 검사</button>
                   <button class="admin-btn secondary admin-btn-sm" type="button" tabindex="-1">작성본 엑셀</button>
-                  <button class="admin-btn danger admin-btn-sm" type="button" tabindex="-1">선택 삭제</button>
-                  <button class="admin-btn danger admin-btn-sm" type="button" tabindex="-1">전체 초기화</button>
                 </div>
               </div>
               <div class="guide-ui-demo-table-wrap">
                 <table class="admin-table admin-student-table">
                   <thead>
-                    <tr>
-                      <th class="sample-select-cell" aria-label="선택"></th>
-                      <th>학생</th>
-                      <th>상태</th>
-                      <th>검사</th>
-                      <th></th>
-                    </tr>
+                    <tr><th>학생</th><th>상태</th><th>검사</th><th></th></tr>
                   </thead>
                   <tbody>
                     <tr>
-                      <td class="sample-select-cell">
-                        <label class="admin-check admin-check-row" title="선택">
-                          <input class="admin-check-input" type="checkbox" checked disabled>
-                          <span class="admin-check-box" aria-hidden="true"></span>
-                        </label>
-                      </td>
                       <td>2-3 5번 김민수</td>
                       <td><span class="status-pill status-done">완료</span></td>
                       <td><span class="admin-inspect-badge ok">통과</span></td>
-                      <td class="admin-row-actions">
-                        <button class="admin-btn secondary admin-btn-sm" type="button" tabindex="-1">열기</button>
-                        <button class="admin-btn danger admin-btn-sm" type="button" tabindex="-1">삭제</button>
-                      </td>
+                      <td class="admin-row-actions"><button class="admin-btn secondary admin-btn-sm" type="button" tabindex="-1">열기</button></td>
                     </tr>
                     <tr>
-                      <td class="sample-select-cell">
-                        <label class="admin-check admin-check-row" title="선택">
-                          <input class="admin-check-input" type="checkbox" disabled>
-                          <span class="admin-check-box" aria-hidden="true"></span>
-                        </label>
-                      </td>
                       <td>2-3 12번 이서연</td>
                       <td><span class="status-pill status-partial">일부 완료</span></td>
                       <td><span class="admin-inspect-badge warn">주의 1</span></td>
-                      <td class="admin-row-actions">
-                        <button class="admin-btn secondary admin-btn-sm" type="button" tabindex="-1">열기</button>
-                        <button class="admin-btn danger admin-btn-sm" type="button" tabindex="-1">삭제</button>
-                      </td>
+                      <td class="admin-row-actions"><button class="admin-btn secondary admin-btn-sm" type="button" tabindex="-1">열기</button></td>
                     </tr>
                     <tr>
-                      <td class="sample-select-cell">
-                        <label class="admin-check admin-check-row" title="선택">
-                          <input class="admin-check-input" type="checkbox" disabled>
-                          <span class="admin-check-box" aria-hidden="true"></span>
-                        </label>
-                      </td>
                       <td>2-3 18번 박지훈</td>
                       <td><span class="status-pill status-done">완료</span></td>
                       <td><span class="admin-inspect-badge pending">미검사</span></td>
-                      <td class="admin-row-actions">
-                        <button class="admin-btn secondary admin-btn-sm" type="button" tabindex="-1">열기</button>
-                        <button class="admin-btn danger admin-btn-sm" type="button" tabindex="-1">삭제</button>
-                      </td>
+                      <td class="admin-row-actions"><button class="admin-btn secondary admin-btn-sm" type="button" tabindex="-1">열기</button></td>
                     </tr>
                   </tbody>
                 </table>
@@ -496,19 +281,20 @@
             </div>
           </div>
           <ul>
-            <li><strong>전체 검사</strong> — 분량·금지 표현 등 규칙 검사 실행</li>
-            <li><strong>작성본 엑셀</strong> — 작성 완료본을 PC로 다운로드 (백업·NEIS 옮기기 전 단계)</li>
-            <li><strong>선택 삭제 / 전체 초기화</strong> — 작성본 초기화 (학생 메모는 유지)</li>
+            <li><strong>전체 검사</strong> — 모든 작성본의 용량·금지 항목을 검사합니다.</li>
+            <li><strong>작성본 엑셀</strong> — 작성본을 PC로 내려받습니다. 작업을 마칠 때마다 백업하세요.</li>
+            <li><strong>선택 삭제 / 전체 초기화</strong> — 작성본만 지웁니다. 학생 메모는 남습니다.</li>
           </ul>
-        </section>
-
-        <section id="detail" class="guide-section">
-          <h2>상세 편집·검사</h2>
-          <p>검토 목록에서 학생을 열면 항목별 작성본을 수정할 수 있습니다.</p>
+          <h3>상세 편집</h3>
           <div class="guide-ui-demo" aria-hidden="true">
             <p class="guide-ui-demo-label">화면 예시 — 상세 편집</p>
             <div class="guide-ui-demo-inner">
               <div class="admin-actions" style="flex-wrap:wrap;gap:8px">
+                <button class="admin-btn secondary admin-btn-sm" type="button" tabindex="-1">← 목록</button>
+                <button class="admin-btn secondary admin-btn-sm" type="button" tabindex="-1">‹ 이전</button>
+                <button class="admin-btn secondary admin-btn-sm" type="button" tabindex="-1">다음 ›</button>
+              </div>
+              <div class="admin-actions" style="flex-wrap:wrap;gap:8px;margin-top:12px">
                 <button class="admin-btn secondary" type="button" tabindex="-1">검사 실행</button>
                 <button class="admin-btn" type="button" tabindex="-1">수정 저장</button>
                 <button class="admin-btn secondary" type="button" tabindex="-1">전체 복사</button>
@@ -516,74 +302,207 @@
               </div>
             </div>
           </div>
-          <h3>검사 기능</h3>
-          <p>검사는 다음 항목을 확인합니다.</p>
           <ul>
-            <li>NEIS 바이트 한도 초과 여부</li>
-            <li>금지·주의 표현</li>
-            <li>분량 경고 (권장 범위 대비)</li>
+            <li><strong>‹ 이전 / 다음 ›</strong> — 목록으로 돌아가지 않고 앞뒤 학생으로 넘어갑니다. 저장하지 않은 수정이 있으면 먼저 확인합니다.</li>
+            <li><strong>검사 실행</strong> — 지적된 항목을 누르면 해당 칸으로 이동합니다.</li>
+            <li><strong>수정 저장</strong> — 고친 내용을 반영합니다.</li>
+            <li><strong>입력 메모 수정</strong> — 메모를 고친 뒤 다시 쓸 때 씁니다.</li>
           </ul>
-          <p>검사 결과에서 지적된 문장을 클릭하면 해당 항목으로 이동해 수정할 수 있습니다. 수정 후 <strong>수정 저장</strong>을 눌러 반영하세요.</p>
-          <div class="guide-callout guide-callout-note">
-            <p class="guide-callout-title">참고</p>
-            <p>작성본은 기본적으로 이 브라우저에만 보관됩니다. 작업을 마치기 전 <strong>작성본 엑셀</strong>로 백업하세요.</p>
-          </div>
         </section>
 
-        <section id="privacy" class="guide-section">
-          <h2>개인정보·데이터 관리</h2>
-          <p>교육부 훈령 제555호(2026.3.1.) 취지와 개인정보보호법을 참고하여 정리했습니다.</p>
-          <h3>보관 방식</h3>
+        <section id="students" class="guide-section">
+          <h2>학생 목록</h2>
+          <p>일괄 작성에 쓸 학생과 메모를 등록합니다.</p>
+          <ol class="guide-steps">
+            <li><strong>작성할 항목</strong> — 행발·세특·자율·동아리·진로 중 필요한 것을 고릅니다. 고른 항목의 메모 칸만 보입니다.</li>
+            <li><strong>학생 등록</strong> — 이름·학년·반·번호와 메모를 넣고 <strong>학생 추가</strong>를 누릅니다.
+              <ul>
+                <li>행발: 태도·성품·대인관계 관찰 메모</li>
+                <li>세특: 과목명(필수), 진로, 수행평가 형식, 주제, 활동 내용</li>
+                <li>창체: 영역별 활동 메모</li>
+              </ul>
+            </li>
+          </ol>
+          <h3>행 버튼</h3>
           <div class="guide-table-wrap">
             <table class="guide-table">
-              <thead><tr><th>항목</th><th>기본 동작</th></tr></thead>
+              <thead><tr><th>버튼</th><th>동작</th></tr></thead>
               <tbody>
-                <tr><td>학생 메모</td><td>서버 디스크에 <strong>암호화 저장</strong></td></tr>
-                <tr><td>AI 작성본</td><td>서버에 저장하지 않음 — <strong>브라우저에만</strong> 보관</td></tr>
-                <tr><td>작성본 엑셀</td><td>교사 PC로 다운로드 후 교사가 직접 관리</td></tr>
-                <tr><td>스타일 샘플</td><td>교사가 삭제할 때까지 서버 보관 (익명화 권장)</td></tr>
+                <tr><td>메모</td><td>메모 수정</td></tr>
+                <tr><td>작성</td><td>이 학생의 항목을 모두 작성 (대기 상태)</td></tr>
+                <tr><td>남은 항목 작성</td><td>아직 안 쓴 항목만 작성 (일부 완료 상태)</td></tr>
+                <tr><td>검토</td><td>상세 편집으로 이동 (완료 상태)</td></tr>
+                <tr><td>삭제</td><td>학생과 메모 삭제</td></tr>
               </tbody>
             </table>
           </div>
-          <h3>교사·학교가 지켜야 할 점</h3>
+          <p>왼쪽 체크박스로 여러 명을 골라 <strong>선택 삭제</strong>하거나 <strong>전체 초기화</strong>할 수 있습니다.</p>
+        </section>
+
+        <section id="excel-io" class="guide-section">
+          <h2>엑셀 내보내기·불러오기</h2>
+          <p>학생 목록 아래 <strong>등록된 학생</strong>에서 학생 정보와 메모를 파일로 주고받습니다. 작성본은 포함되지 않습니다.</p>
+          <ol class="guide-steps">
+            <li><strong>엑셀 내보내기</strong> (또는 TSV) — 지금 등록된 학생을 내려받습니다. 처음이면 빈 양식으로 씁니다.</li>
+            <li><strong>엑셀에서 수정</strong> — 학생을 고치거나 추가합니다. 열 이름과 열 순서는 바꾸지 마세요.</li>
+            <li><strong>파일 선택 → 가져오기</strong> — 저장한 파일을 올립니다.</li>
+          </ol>
+          <h3>이미 있는 학생</h3>
+          <p>이름·학년·반·번호가 같으면 중복으로 봅니다.</p>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>옵션</th><th>동작</th></tr></thead>
+              <tbody>
+                <tr><td>건너뛰기</td><td>기존 학생 유지</td></tr>
+                <tr><td>덮어쓰기</td><td>메모·정보 갱신, 작성본 유지</td></tr>
+                <tr><td>새로 추가</td><td>중복도 따로 등록</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="style" class="guide-section">
+          <h2>내 스타일</h2>
+          <p>예전에 쓴 생기부를 학습해 문체·분량을 맞춥니다. 학기 초 한 번, 또는 문체를 바꾸고 싶을 때 실행합니다.</p>
+          <h3>샘플 학습</h3>
+          <ol class="guide-steps">
+            <li><strong>파일 선택</strong> — xlsx, docx, tsv 파일을 여러 개 고르면 바로 올라갑니다.</li>
+            <li><strong>분석 시작</strong> — 1~3분 걸립니다. 끝나면 아래 스타일 가이드가 채워집니다.</li>
+          </ol>
+          <h3>스타일 가이드</h3>
+          <p>분석 결과를 확인하고 직접 고칠 수 있습니다. <strong>저장</strong>하면 이후 모든 작성에 반영됩니다.</p>
+          <div class="guide-ui-demo guide-ui-demo--interactive" id="guideStyleDemo">
+            <p class="guide-ui-demo-label">화면 예시 — 스타일 가이드</p>
+            <div class="guide-ui-demo-inner">
+              <div class="admin-field">
+                <label for="guideStyleTypewriter">스타일 가이드</label>
+                <div class="guide-style-typewriter-wrap">
+                  <textarea id="guideStyleTypewriter" class="admin-textarea guide-style-typewriter" rows="8" readonly aria-label="스타일 가이드 예시"></textarea>
+                </div>
+              </div>
+              <div class="admin-actions admin-actions-end">
+                <button class="admin-btn" type="button" tabindex="-1">저장</button>
+              </div>
+            </div>
+          </div>
+          <p>「~함」 체 종결, 「활동 나열보다 과정·성장 강조」처럼 구체적으로 적을수록 결과가 안정적입니다. 분량은 스타일 가이드보다 목표 분량 설정이 우선합니다.</p>
+          <div class="guide-callout guide-callout-tip">
+            <p class="guide-callout-title">팁</p>
+            <p>샘플에서 학생 이름 등 식별 정보를 지운 뒤 올리세요.</p>
+          </div>
+        </section>
+
+        <section id="inspector" class="guide-section">
+          <h2>검사기</h2>
+          <p>다른 곳에서 쓴 문장도 NEIS에 넣기 전에 검사할 수 있습니다.</p>
+          <ol class="guide-steps">
+            <li><strong>종류</strong>를 고르고, 실명 노출을 확인하려면 <strong>학생 이름</strong>을 넣습니다.</li>
+            <li>문장을 붙여 넣고 <strong>검사하기</strong>를 누릅니다.</li>
+          </ol>
+          <p>바이트 막대와 함께 오류(빨강)·주의(노랑)가 표시되고, 종류별 작성 체크리스트가 함께 나옵니다.</p>
+        </section>
+
+        <section id="rules" class="guide-section">
+          <h2>분량·기재요령 규칙</h2>
+          <h3>NEIS 바이트</h3>
+          <p>한글 1자 3바이트, 영문·숫자·공백 1바이트, 줄바꿈 2바이트로 셉니다.</p>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>종류</th><th>기본 목표</th><th>한도</th></tr></thead>
+              <tbody>
+                <tr><td>행발</td><td>250~850B</td><td>900B</td></tr>
+                <tr><td>세특</td><td>1,350~1,490B</td><td>1,500B</td></tr>
+                <tr><td>창체 (자율·동아리·봉사·진로)</td><td>100~1,400B</td><td>1,500B</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>목표 분량 슬라이더를 쓰면 그 값이 상한, 150바이트 아래가 하한이 됩니다.</p>
+          <h3>2026 기재요령 금지 항목</h3>
+          <p>작성할 때 빼고, 검사에서 오류로 표시합니다.</p>
           <ul>
-            <li>학년도 종료·불필요 시 <strong>학생 데이터를 삭제</strong>하세요.</li>
-            <li>생기부 데이터의 <strong>상업적 이용·재판매</strong>를 하지 마세요.</li>
-            <li>작성 시 메모가 BAZE AI 게이트웨이를 거쳐 AI 모델로 전송됩니다. 전화·이메일·주소 등은 전송 전 자동 마스킹됩니다.</li>
-            <li>진로·민감 정보는 꼭 필요할 때만 입력하고, 학교 동의 절차를 따르세요.</li>
+            <li>교내·외 대회 및 수상 실적</li>
+            <li>공인어학시험 성적·응시 사실</li>
+            <li>온라인 공개강좌(MOOC 등) 수강 사실</li>
+            <li>방과후학교 활동</li>
+            <li>소논문(R&amp;E) 활동</li>
+            <li>사교육 유발 표현(학원·과외 등)</li>
+          </ul>
+          <h3>행발</h3>
+          <p>단점을 나열하지 않고, 관찰한 행동과 변화 가능성 중심으로 씁니다.</p>
+          <h3>자동 검수</h3>
+          <p>작성 직후 검사해서 <strong>용량 초과·금지 항목·실명 노출·분량 부족</strong>이 있으면 한 번 고쳐 씁니다. 고친 결과가 더 나쁘면 처음 글을 씁니다. 그 밖의 주의 사항은 검토할 때 직접 확인하세요.</p>
+        </section>
+
+        <section id="ai-model" class="guide-section">
+          <h2>AI 모델·크레딧</h2>
+          <p>모든 AI 호출은 <strong>BAZE AI 게이트웨이</strong>를 거칩니다. 왼쪽 메뉴 아래 크레딧 게이지에서 남은 크레딧과 충전일을 확인합니다.</p>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>작성 모델</th><th>특징</th></tr></thead>
+              <tbody>
+                <tr><td>Claude Sonnet 5.5 (기본)</td><td>문장이 가장 자연스러움</td></tr>
+                <tr><td>Gemini 4 Argon</td><td>약 2배 빠르고 크레딧이 10%가량 덜 듦</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>작성 모델을 바꾸면 이후 모든 작성·분석에 적용됩니다.</p>
+        </section>
+
+        <section id="privacy" class="guide-section">
+          <h2>개인정보·데이터</h2>
+          <p>교육부 훈령 제555호(2026.3.1.)와 개인정보보호법을 참고해 정리했습니다.</p>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>항목</th><th>보관</th></tr></thead>
+              <tbody>
+                <tr><td>학생 메모</td><td>서버에 암호화 저장</td></tr>
+                <tr><td>작성본</td><td>이 브라우저에만 보관 (서버 저장 안 함)</td></tr>
+                <tr><td>개별 작성 결과</td><td>저장 안 함</td></tr>
+                <tr><td>작성본 엑셀</td><td>교사 PC에서 직접 관리</td></tr>
+                <tr><td>스타일 샘플</td><td>교사가 지울 때까지 서버 보관</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul>
+            <li>작성할 때 메모가 AI 모델로 전송됩니다. 전화·이메일·주소는 전송 전에 가려집니다.</li>
+            <li>학년도가 끝나면 학생 데이터를 지우세요.</li>
+            <li>진로·민감 정보는 꼭 필요할 때만 넣고, 학교 지침을 따르세요.</li>
           </ul>
           <p>전문: <a href="/docs/privacy-policy.md" target="_blank" rel="noopener">privacy-policy.md</a></p>
         </section>
 
         <section id="faq" class="guide-section">
           <h2>자주 묻는 질문</h2>
-          <h3>행발과 세특을 한 번에 작성할 수 있나요?</h3>
-          <p>작성하기의 일괄 작성에서 영역을 선택해 <strong>각각 실행</strong>해야 합니다. 행발 작성 후 세특으로 영역을 바꿔 다시 일괄 작성을 실행하세요.</p>
-          <h3>세특 작성이 안 될 때</h3>
-          <p>학생 목록에서 해당 학생의 <strong>과목명</strong>이 입력되어 있는지 확인하세요. 과목명은 필수입니다.</p>
+          <h3>개별 작성과 일괄 작성은 뭐가 다른가요?</h3>
+          <p>개별 작성은 학생 등록 없이 한 편을 바로 쓰고 저장하지 않습니다. 일괄 작성은 학생 목록의 학생을 쓰고 검토 목록에 남깁니다.</p>
+          <h3>행발과 세특을 한 번에 쓸 수 있나요?</h3>
+          <p>일괄 작성에서 <strong>전체</strong>를 고르면 학생마다 고른 항목을 한 번에 씁니다.</p>
+          <h3>글이 너무 짧거나 길어요</h3>
+          <p>목표 분량 슬라이더로 상한을 정하세요. 모자라면 자동으로 늘려 쓰고, 한도를 넘으면 줄여 씁니다.</p>
+          <h3>세특이 작성되지 않아요</h3>
+          <p>과목명이 있는지 확인하세요. 과목명은 필수입니다.</p>
           <h3>작성본이 사라졌어요</h3>
-          <p>기본 설정에서는 작성본이 브라우저에만 저장됩니다. 탭·브라우저를 닫으면 사라질 수 있습니다. 정기적으로 <strong>작성본 엑셀</strong>로 백업하세요.</p>
+          <p>작성본은 브라우저에만 저장되어 다른 PC·브라우저에서는 보이지 않고, 브라우저 데이터를 지우면 사라집니다. <strong>작성본 엑셀</strong>로 자주 백업하세요.</p>
           <h3>엑셀 가져오기가 실패해요</h3>
-          <p>맨 윗줄 열 이름과 열 순서를 변경하지 않았는지 확인하세요. 이름·학년·반·번호가 비어 있는 행은 건너뛸 수 있습니다.</p>
-          <h3>무료 사용 한도가 있나요?</h3>
-          <p>서버 설정에 따라 월 작성 횟수 한도가 있을 수 있습니다. 일괄 작성 화면 상단에 이번 달 작성 횟수가 표시됩니다.</p>
+          <p>첫 줄 열 이름과 열 순서를 바꾸지 않았는지 확인하세요. 이름·학년·반·번호가 빈 행은 건너뜁니다.</p>
         </section>
 
         <section id="troubleshoot" class="guide-section">
           <h2>문제 해결</h2>
           <div class="guide-table-wrap">
             <table class="guide-table">
-              <thead><tr><th>증상</th><th>확인 사항</th></tr></thead>
+              <thead><tr><th>증상</th><th>확인할 것</th></tr></thead>
               <tbody>
-                <tr><td>로그인 실패</td><td>관리자 비밀번호 확인. 서버 점검 중이면 잠시 후 재시도</td></tr>
-                <tr><td>분석·작성이 오래 걸림</td><td>학생 수·샘플 수에 비례. 팝업이 떠 있으면 완료까지 대기</td></tr>
-                <tr><td>화면이 예전 그대로</td><td>브라우저 <strong>캐시 초기화 후 새로고침</strong> (저장된 CSS·JS를 다시 불러옴)</td></tr>
-                <tr><td>작성본이 비어 있음</td><td>학생 메모 입력 여부, 작성 영역 선택, 세특 과목명 확인</td></tr>
-                <tr><td>바이트 초과</td><td>상세 편집에서 분량 확인 후 문장 축약</td></tr>
+                <tr><td>로그인 실패</td><td>관리자 비밀번호 확인. 서버 점검 중이면 잠시 뒤 다시 시도</td></tr>
+                <tr><td>화면이 예전 그대로</td><td>강력 새로고침 (Ctrl+Shift+R)</td></tr>
+                <tr><td>작성이 오래 걸림</td><td>학생 수에 비례. 팝업이 떠 있으면 끝날 때까지 대기</td></tr>
+                <tr><td>작성 실패·크레딧 오류</td><td>크레딧 게이지 확인. 일시 오류는 자동 재시도 후에도 실패하면 잠시 뒤 다시 작성</td></tr>
+                <tr><td>작성본이 비어 있음</td><td>메모 입력 여부, 작성 항목 선택, 세특 과목명</td></tr>
+                <tr><td>바이트 초과</td><td>상세 편집에서 문장을 줄이고 검사 실행</td></tr>
               </tbody>
             </table>
           </div>
-          <p>기술적 오류는 하단 <a href="https://github.com/Mansejin/saenggibu/issues/new" target="_blank" rel="noopener">버그 신고</a>로 알려 주세요.</p>
+          <p>오류는 <a href="https://github.com/Mansejin/saenggibu/issues/new" target="_blank" rel="noopener">버그 신고</a>로 알려 주세요.</p>
         </section>
 
       </main>
