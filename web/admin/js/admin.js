@@ -3550,7 +3550,11 @@
   }
 
   document.querySelectorAll("[data-write-mode]").forEach((btn) => {
-    btn.addEventListener("click", () => setWriteMode(btn.dataset.writeMode));
+    btn.addEventListener("click", () => {
+      if (!document.getElementById("panelDetail")?.hidden && !confirmLeaveDetail()) return;
+      setWriteMode(btn.dataset.writeMode);
+      switchTab("write");
+    });
   });
   document.getElementById("singleSectionChips")?.addEventListener("change", updateSingleSectionUi);
   document.getElementById("traitGroups")?.addEventListener("click", (event) => {

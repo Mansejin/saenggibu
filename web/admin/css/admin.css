@@ -2778,3 +2778,47 @@ html[data-theme="dark"] .admin-issue-list li.is-ok {
   align-self: flex-start;
   margin-bottom: 20px;
 }
+
+.admin-subnav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 0 4px 14px;
+  padding-left: 10px;
+  border-left: 2px solid var(--border);
+}
+
+.admin-subnav-btn {
+  border: 0;
+  border-radius: var(--radius-md);
+  padding: 7px 12px;
+  background: transparent;
+  color: var(--text-muted, var(--text-secondary));
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-subnav-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.admin-tab[data-tab="write"].active + .admin-subnav .admin-subnav-btn.active {
+  color: var(--blue);
+  font-weight: 700;
+}
+
+@media (max-width: 960px) {
+  .admin-subnav {
+    flex-direction: row;
+    margin: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .admin-subnav-btn {
+    white-space: nowrap;
+  }
+}
