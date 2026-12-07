@@ -1,0 +1,56 @@
+from __future__ import annotations
+
+from unittest.mock import patch
+
+import pytest
+
+from src.saenggibu import auto_review as ar
+
+LIMITS = {"unit": "byte", "min": 30, "max": 60, "hard_max": 90}
+
+
+@pytest.fixture(autouse=True)
+def _limits(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("src.saenggibu.auto_review.get_volume_limits", lambda key: LIMITS)
+    monkeypatch.setattr("src.saenggibu.inspector.runner.get_volume_limits", lambda key: LIMITS)
+    monkeypatch.delenv("SGB_AUTO_REVISE", raising=False)
+
+
+def test_volume_instruction_mentions_bytes():
+    text = ar.volume_instruction("행발")
+    assert "30~60byte" in text and "90byte" in text
+
+
+def test_clean_text_is_not_revised():
+    with patch.object(ar, "generate_text", return_value="성실하게 참여함.") as gen:
+        assert ar.write_and_review(section_key="행발", system="s", user="u") == "성실하게 참여함."
+    assert gen.call_count == 1
+
+
+def test_over_limit_is_revised_once():
+    long_text = "수업에 성실하게 참여함. " * 10
+    with patch.object(ar, "generate_text", side_effect=[long_text, "짧게 고친 본문임."]) as gen:
+        result = ar.write_and_review(section_key="행발", system="s", user="u")
+    assert result == "짧게 고친 본문임."
+    assert gen.call_count == 2
+    assert "NEIS 용량 초과" in gen.call_args.kwargs["user"]
+
+
+def test_worse_revision_keeps_original():
+    first = "학원 수업도 성실히 들음."  # 금지 표현 1개
+    worse = "학원과 과외를 병행함. " * 10  # 금지 표현 + 용량 초과
+    with patch.object(ar, "generate_text", side_effect=[first, worse]):
+        assert ar.write_and_review(section_key="행발", system="s", user="u") == first
+
+
+def test_revise_failure_keeps_original():
+    first = "학원 수업도 성실히 들음."
+    with patch.object(ar, "generate_text", side_effect=[first, RuntimeError("503")]):
+        assert ar.write_and_review(section_key="행발", system="s", user="u") == first
+
+
+def test_can_be_disabled(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("SGB_AUTO_REVISE", "0")
+    with patch.object(ar, "generate_text", return_value="학원 수업도 들음.") as gen:
+        ar.write_and_review(section_key="행발", system="s", user="u")
+    assert gen.call_count == 1
