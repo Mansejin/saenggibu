@@ -127,6 +127,9 @@
   let currentStudentId = null;
   let currentStudentData = null;
   let lastTabBeforeDetail = "review";
+  // 검토 화면 이전·다음 이동 순서 (목록에 보이는 순서)
+  const detailOrder = { review: [], students: [] };
+  let detailSnapshot = "";
   let selectedSampleIds = new Set();
   let selectedStudentIds = new Set();
   let selectedReviewIds = new Set();
@@ -1395,10 +1398,34 @@
     if (student.notes?.행발 || student.notes?.행발_notes) inferred.push("행발");
     if (student.subjects && Object.keys(student.subjects).length) inferred.push("세특");
     const changche = student.changche || {};
-    for (const key of ["자율", "동아리", "진로"]) {
+    for (const key of ["자율", "동아리", "봉사", "진로"]) {
       if (changche[key]) inferred.push(key);
     }
     return inferred.length ? inferred.join(", ") : "-";
+  }
+
+  // 서버 write_sections.pending_sections_for_student와 같은 기준으로 아직 안 쓴 항목을 구한다.
+  function pendingItems(student) {
+    const raw = student.notes?.write_targets;
+    const targets = Array.isArray(raw) && raw.length ? raw : formatWriteTargets(student).split(", ");
+    const generated = student.generated || {};
+    const hasText = (value) => Boolean(String(value || "").trim());
+    const pending = [];
+    for (const target of targets) {
+      if (target === "행발") {
+        const notes = student.notes?.행발 || student.notes?.행발_notes;
+        if (hasText(notes) && !hasText(generated.행발)) pending.push("행발");
+      } else if (target === "세특") {
+        const setuk = generated.세특 || {};
+        for (const subject of Object.keys(student.subjects || {})) {
+          if (!hasText(setuk[subject])) pending.push(`세특(${subject})`);
+        }
+      } else if (["자율", "동아리", "봉사", "진로"].includes(target)) {
+        const changche = generated.창체 || {};
+        if (hasText(student.changche?.[target]) && !hasText(changche[target])) pending.push(target);
+      }
+    }
+    return pending;
   }
 
   function getMemoEditTargets() {
@@ -1651,15 +1678,23 @@
         updateStudentSelectionUi(0);
         return;
       }
+      detailOrder.students = [];
       tbody.innerHTML = students
       .map((s) => {
-        const targets = formatWriteTargets(s);
         const checked = selectedStudentIds.has(s.id) ? "checked" : "";
+        const pending = s.status === "partial" ? pendingItems(s) : [];
+        // 남은 항목이 없으면 예전에 저장된 상태값이 어긋난 것 → 완료로 본다.
+        const status = s.status === "partial" && !pending.length ? "done" : s.status;
+        if (status === "done") detailOrder.students.push(s.id);
+        const targets =
+          status === "partial"
+            ? `${escapeHtml(formatWriteTargets(s))}<br><span class="admin-muted">남은 항목: ${escapeHtml(pending.join(", "))}</span>`
+            : escapeHtml(formatWriteTargets(s));
         const actions =
-          s.status === "done"
+          status === "done"
             ? `<button class="admin-btn secondary admin-btn-sm" data-action="review" data-id="${s.id}">검토</button>`
             : `<button class="admin-btn secondary admin-btn-sm" data-action="run-one" data-id="${s.id}">${
-                s.status === "partial" ? "추가 작성" : "작성"
+                status === "partial" ? "남은 항목 작성" : "작성"
               }</button>`;
         return `<tr>
           <td class="sample-select-cell">
@@ -1669,7 +1704,7 @@
             </label>
           </td>
           <td>${studentLabel(s)}</td>
-          <td>${statusPill(s.status)}</td>
+          <td>${statusPill(status)}</td>
           <td>${targets}</td>
           <td class="admin-row-actions">
             <button class="admin-btn secondary admin-btn-sm" type="button" data-action="edit-memo" data-id="${s.id}">메모</button>
@@ -1753,9 +1788,11 @@
       if (!reviewable.length) {
         tbody.innerHTML = `<tr><td colspan="5" class="admin-muted">아직 작성된 생기부가 없습니다. ④에서 일괄 작성을 실행하세요.</td></tr>`;
         selectedReviewIds.clear();
+        detailOrder.review = [];
         updateReviewSelectionUi(0);
         return;
       }
+      detailOrder.review = reviewable.map((s) => s.id);
       tbody.innerHTML = reviewable
       .map((s) => {
         const checked = selectedReviewIds.has(s.id) ? "checked" : "";
@@ -2380,6 +2417,41 @@
       .join("\n\n");
   }
 
+  function updateDetailPager() {
+    const order = detailOrder[lastTabBeforeDetail] || [];
+    const index = order.indexOf(currentStudentId);
+    const listName = lastTabBeforeDetail === "students" ? "학생 목록" : "검토 목록";
+    document.getElementById("backToReview").textContent = `← ${listName}`;
+    document.querySelectorAll("[data-detail-back]").forEach((btn) => {
+      btn.textContent = `← ${listName}`;
+    });
+    document.querySelectorAll(".admin-detail-position").forEach((el) => {
+      el.textContent = index >= 0 ? `${index + 1} / ${order.length}` : "";
+    });
+    document.querySelectorAll("[data-detail-nav]").forEach((btn) => {
+      const step = Number(btn.dataset.detailNav);
+      const next = index + step;
+      btn.disabled = index < 0 || next < 0 || next >= order.length;
+    });
+  }
+
+  function confirmLeaveDetail() {
+    if (!currentStudentId || allDetailText() === detailSnapshot) return true;
+    return window.confirm("저장하지 않은 수정이 있습니다. 저장하지 않고 이동할까요?");
+  }
+
+  async function moveDetail(step) {
+    const order = detailOrder[lastTabBeforeDetail] || [];
+    const next = order[order.indexOf(currentStudentId) + step];
+    if (!next || !confirmLeaveDetail()) return;
+    await showStudent(next, lastTabBeforeDetail);
+  }
+
+  function leaveDetail() {
+    if (!confirmLeaveDetail()) return;
+    switchTab(lastTabBeforeDetail);
+  }
+
   async function showStudent(id, fromTab = "review") {
     currentStudentId = id;
     lastTabBeforeDetail = fromTab;
@@ -2391,6 +2463,9 @@
       ? ""
       : ' <span class="admin-muted">· 작성본은 이 브라우저에만 저장됩니다</span>';
     buildDetailEditor(student.generated || {});
+    detailSnapshot = allDetailText();
+    updateDetailPager();
+    window.scrollTo({ top: 0 });
     const detailTips = document.getElementById("detailWritingTips");
     if (detailTips) {
       detailTips.hidden = false;
@@ -2455,7 +2530,9 @@
   document.querySelectorAll(".admin-tab").forEach((btn) => {
     btn.addEventListener("click", () => {
       const tab = btn.dataset.tab;
-      if (tab !== "detail") switchTab(tab);
+      if (tab === "detail") return;
+      if (!document.getElementById("panelDetail")?.hidden && !confirmLeaveDetail()) return;
+      switchTab(tab);
       if (tab === "learn" || tab === "samples") loadSamples();
     });
   });
@@ -2478,22 +2555,16 @@
     }
     if (target.dataset.action === "run-one") {
       const studentName = target.closest("tr")?.children[1]?.textContent?.trim() || "학생";
-      let section;
-      try {
-        section = getSelectedWriteSection();
-      } catch (error) {
-        showToast(error.message);
-        switchTab("review");
-        return;
-      }
-      const sectionLabel = WRITE_SECTION_LABELS[section] || section;
-      const runTitle = section === "전체" ? "전체 항목 작성" : `${section} 작성`;
+      // 행의 작성 버튼은 ④ 선택과 관계없이 이 학생의 남은 항목을 모두 쓴다.
+      const payload = { student_id: id, all_targets: true };
+      const drafts = buildRunDraftsPayload();
+      if (drafts.length) payload.drafts = drafts;
       try {
         const data = await withAsyncRun(
-          runTitle,
-          `${studentName} · ${sectionLabel}`,
+          "작성",
+          `${studentName} · 남은 항목`,
           "진행 상황을 표시합니다. 창을 닫지 마세요.",
-          buildRunPayload({ studentId: id })
+          payload
         );
         showToast(data.partialErrors ? `작성 실패: ${data.partialErrors}` : "작성 완료");
         await Promise.all([loadStudents(), loadReviewList(), loadUsage()]);
@@ -2623,7 +2694,17 @@
     }
   });
 
-  document.getElementById("backToReview")?.addEventListener("click", () => switchTab(lastTabBeforeDetail));
+  document.getElementById("backToReview")?.addEventListener("click", leaveDetail);
+  document.querySelectorAll("[data-detail-back]").forEach((btn) => btn.addEventListener("click", leaveDetail));
+  document.querySelectorAll("[data-detail-nav]").forEach((btn) =>
+    btn.addEventListener("click", () => moveDetail(Number(btn.dataset.detailNav)))
+  );
+  document.addEventListener("keydown", (event) => {
+    if (document.getElementById("panelDetail")?.hidden) return;
+    if (!event.altKey || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
+    event.preventDefault();
+    moveDetail(event.key === "ArrowLeft" ? -1 : 1);
+  });
 
   document.getElementById("saveDetailBtn")?.addEventListener("click", async () => {
     if (!currentStudentId) return;
@@ -2639,6 +2720,7 @@
       } else {
         currentStudentData = updated;
       }
+      detailSnapshot = allDetailText();
       showToast(privacySettings.store_generated ? "저장됨" : "이 브라우저에 저장됨");
       try {
         currentInspectReport = await inspectCurrentStudent();

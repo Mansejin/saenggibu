@@ -1486,6 +1486,31 @@ body.admin-is-busy .admin-tab {
   font-size: 0.8125rem;
 }
 
+.admin-detail-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-detail-nav--bottom {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.admin-detail-pager {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-detail-position {
+  min-width: 48px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
 #panelDetail #detailWritingTips {
   margin-bottom: 12px;
 }

@@ -15,7 +15,7 @@
   <title>생기부 작성 · 관리자</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <link rel="stylesheet" href="/admin-static/css/style.css">
-  <link rel="stylesheet" href="/admin-static/css/admin.css?v=20261207b">
+  <link rel="stylesheet" href="/admin-static/css/admin.css?v=20261207c">
 </head>
 <body data-api-base="" data-assets-base="/admin-static">
   <div class="page admin-page">
@@ -354,7 +354,14 @@
 
       <div id="panelDetail" class="admin-panel" hidden>
         <div class="admin-card">
-          <button id="backToReview" class="admin-btn secondary" type="button">← 목록</button>
+          <div class="admin-detail-nav">
+            <button id="backToReview" class="admin-btn secondary admin-btn-sm" type="button">← 목록</button>
+            <div class="admin-detail-pager">
+              <button class="admin-btn secondary admin-btn-sm" type="button" data-detail-nav="-1">‹ 이전</button>
+              <span class="admin-detail-position admin-muted"></span>
+              <button class="admin-btn secondary admin-btn-sm" type="button" data-detail-nav="1">다음 ›</button>
+            </div>
+          </div>
           <h2 id="detailTitle" style="margin-top:12px"></h2>
           <div id="detailMeta" style="margin-bottom:12px"></div>
           <div id="detailWritingTips" class="admin-writing-tips" hidden></div>
@@ -365,6 +372,14 @@
             <button id="saveDetailBtn" class="admin-btn" type="button">수정 저장</button>
             <button id="copyDetailBtn" class="admin-btn secondary" type="button">전체 복사</button>
             <button id="editMemoFromDetailBtn" class="admin-btn secondary" type="button">입력 메모 수정</button>
+          </div>
+          <div class="admin-detail-nav admin-detail-nav--bottom">
+            <button class="admin-btn secondary admin-btn-sm" type="button" data-detail-back>← 목록</button>
+            <div class="admin-detail-pager">
+              <button class="admin-btn secondary admin-btn-sm" type="button" data-detail-nav="-1">‹ 이전</button>
+              <span class="admin-detail-position admin-muted"></span>
+              <button class="admin-btn secondary admin-btn-sm" type="button" data-detail-nav="1">다음 ›</button>
+            </div>
           </div>
         </div>
       </div>
@@ -472,6 +487,6 @@
   </div>
   <div id="toast" class="toast"></div>
   <script src="/admin-static/js/theme.js?v=20260703"></script>
-  <script src="/admin-static/js/admin.js?v=20261207b"></script>
+  <script src="/admin-static/js/admin.js?v=20261207c"></script>
 </body>
 </html>
