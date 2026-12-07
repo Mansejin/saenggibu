@@ -82,25 +82,26 @@ def test_empty_response_fails(mock_throttle: MagicMock, mock_generate: MagicMock
 
 @patch(GENERATE)
 @patch("src.saenggibu.gemini_client._throttle")
-def test_no_retry_on_rate_limit(mock_throttle: MagicMock, mock_generate: MagicMock, monkeypatch: pytest.MonkeyPatch):
+@patch("src.saenggibu.gemini_client.time.sleep")
+def test_rate_limit_retries_then_fails(
+    mock_sleep: MagicMock, mock_throttle: MagicMock, mock_generate: MagicMock, monkeypatch: pytest.MonkeyPatch
+):
     monkeypatch.setenv("GEMINI_MAX_RETRIES", "2")
     mock_generate.side_effect = RuntimeError("429 RESOURCE_EXHAUSTED rate limit")
 
     with pytest.raises(RuntimeError, match="분당|일시"):
         gc.generate_text(system="s", user="u")
-    assert mock_generate.call_count == 1
+    assert mock_generate.call_count == 3
+    assert mock_sleep.call_count == 2
 
 
 @patch(GENERATE)
 @patch("src.saenggibu.gemini_client._throttle")
 @patch("src.saenggibu.gemini_client.time.sleep")
-def test_retry_only_transient_when_configured(
-    mock_sleep: MagicMock,
-    mock_throttle: MagicMock,
-    mock_generate: MagicMock,
-    monkeypatch: pytest.MonkeyPatch,
+def test_transient_retry_by_default(
+    mock_sleep: MagicMock, mock_throttle: MagicMock, mock_generate: MagicMock, monkeypatch: pytest.MonkeyPatch
 ):
-    monkeypatch.setenv("GEMINI_MAX_RETRIES", "1")
+    monkeypatch.delenv("GEMINI_MAX_RETRIES", raising=False)
     mock_generate.side_effect = [RuntimeError("503 UNAVAILABLE high demand"), GatewayResult(text="ok")]
 
     assert gc.generate_text(system="s", user="u") == "ok"
@@ -110,10 +111,27 @@ def test_retry_only_transient_when_configured(
 
 @patch(GENERATE)
 @patch("src.saenggibu.gemini_client._throttle")
-def test_default_no_retry_on_transient(mock_throttle: MagicMock, mock_generate: MagicMock, monkeypatch: pytest.MonkeyPatch):
+@patch("src.saenggibu.gemini_client.time.sleep")
+def test_fatal_error_not_retried(
+    mock_sleep: MagicMock, mock_throttle: MagicMock, mock_generate: MagicMock, monkeypatch: pytest.MonkeyPatch
+):
     monkeypatch.delenv("GEMINI_MAX_RETRIES", raising=False)
-    mock_generate.side_effect = RuntimeError("503 UNAVAILABLE")
+    mock_generate.side_effect = ValueError("bad input")
 
     with pytest.raises(RuntimeError):
         gc.generate_text(system="s", user="u")
     assert mock_generate.call_count == 1
+    mock_sleep.assert_not_called()
+
+
+def test_throttle_spaces_call_starts(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("GEMINI_MIN_INTERVAL_SEC", "3")
+    clock = iter([100.0, 100.0, 100.0])
+    sleeps: list[float] = []
+    monkeypatch.setattr(gc.time, "monotonic", lambda: next(clock))
+    monkeypatch.setattr(gc.time, "sleep", sleeps.append)
+    monkeypatch.setattr(gc, "_last_call_at", 0.0)
+
+    for _ in range(3):
+        gc._throttle()
+    assert sleeps == [3.0, 6.0]
