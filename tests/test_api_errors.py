@@ -27,7 +27,7 @@ def test_resource_exhausted_not_monthly_quota():
 def test_rate_limit_per_minute():
     msg = friendly_api_error("429 rate limit exceeded: requests per minute")
     assert "분당" in msg
-    assert "한도는 남아" in msg
+    assert "1~2분 뒤" in msg
 
 
 def test_model_capacity():

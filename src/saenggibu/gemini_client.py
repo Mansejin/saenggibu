@@ -7,11 +7,9 @@ from dataclasses import asdict, dataclass
 from enum import Enum
 from typing import Any, Literal
 
-from google import genai
-from google.genai import types
-
 from .api_errors import friendly_api_error
-from .config import get_gemini_api_key, get_gemini_model_pro
+from . import baze_gateway
+from .config import get_gemini_model_pro
 from .pii_mask import mask_for_ai
 
 logger = logging.getLogger(__name__)
@@ -66,32 +64,25 @@ def summarize_usage_log() -> dict[str, Any]:
     return {"totals": totals, "by_model": by_model, "calls": [asdict(c) for c in calls]}
 
 
-def _parse_usage_metadata(response: Any, *, model: str, tier: str) -> GeminiUsage | None:
-    meta = getattr(response, "usage_metadata", None)
-    if meta is None:
-        return None
-    prompt = int(getattr(meta, "prompt_token_count", 0) or 0)
-    output = int(getattr(meta, "candidates_token_count", 0) or 0)
-    total = int(getattr(meta, "total_token_count", 0) or 0)
-    thoughts = int(getattr(meta, "thoughts_token_count", 0) or 0)
-    if prompt == output == total == thoughts == 0:
-        return None
-    if total == 0:
-        total = prompt + output + thoughts
-    return GeminiUsage(
-        model=model,
-        tier=tier,
-        prompt_tokens=prompt,
-        output_tokens=output,
-        total_tokens=total,
-        thoughts_tokens=thoughts,
+def _record_usage(result: baze_gateway.GatewayResult, *, model: str, tier: str) -> None:
+    prompt, output, total, thoughts = (
+        result.prompt_tokens,
+        result.output_tokens,
+        result.total_tokens,
+        result.thoughts_tokens,
     )
-
-
-def _record_usage(response: Any, *, model: str, tier: str) -> None:
-    entry = _parse_usage_metadata(response, model=model, tier=tier)
-    if entry is not None:
-        _usage_log.append(entry)
+    if prompt == output == total == thoughts == 0:
+        return
+    _usage_log.append(
+        GeminiUsage(
+            model=model,
+            tier=tier,
+            prompt_tokens=prompt,
+            output_tokens=output,
+            total_tokens=total or prompt + output + thoughts,
+            thoughts_tokens=thoughts,
+        )
+    )
 
 
 class _ErrorKind(Enum):
@@ -171,10 +162,6 @@ def _retry_sleep(exc: BaseException) -> float:
     return 8.0
 
 
-def _client() -> genai.Client:
-    return genai.Client(api_key=get_gemini_api_key())
-
-
 def _resolve_model() -> str:
     return get_gemini_model_pro()
 
@@ -187,7 +174,6 @@ def generate_text(
     student_names: list[str] | None = None,
     tier: ModelTier = "pro",
 ) -> str:
-    client = _client()
     model = _resolve_model()
     safe_user = mask_for_ai(user, student_names=student_names)
     safe_system = mask_for_ai(system, student_names=student_names)
@@ -197,24 +183,21 @@ def generate_text(
     for attempt in range(1, max_attempts + 1):
         _throttle()
         try:
-            response = client.models.generate_content(
+            result = baze_gateway.generate(
                 model=model,
-                contents=safe_user,
-                config=types.GenerateContentConfig(
-                    system_instruction=safe_system,
-                    temperature=temperature,
-                ),
+                system=safe_system,
+                user=safe_user,
+                temperature=temperature,
             )
-            text = (response.text or "").strip()
-            if not text:
-                raise RuntimeError("Gemini가 빈 응답을 반환했습니다.")
-            _record_usage(response, model=model, tier=tier)
-            return text
+            if not result.text:
+                raise RuntimeError("AI가 빈 응답을 반환했습니다.")
+            _record_usage(result, model=model, tier=tier)
+            return result.text
         except Exception as exc:
             last_exc = exc
             kind = _classify_error(exc)
             logger.warning(
-                "Gemini call failed (attempt %s/%s, kind=%s, tier=%s, model=%s): %s",
+                "AI call failed (attempt %s/%s, kind=%s, tier=%s, model=%s): %s",
                 attempt,
                 max_attempts,
                 kind.value,

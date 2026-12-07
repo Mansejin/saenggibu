@@ -11,7 +11,7 @@
 
 ```bash
 pip install -r requirements.txt
-cp config.example.env .env   # GEMINI_API_KEY, ADMIN_PASSWORD 등 설정
+cp config.example.env .env   # BAZE_API_KEY, ADMIN_PASSWORD 등 설정
 
 python sgb.py init
 python sgb.py samples import data/saenggibu/examples/
@@ -32,7 +32,7 @@ python sgb.py run --yes
 
 | 항목 | 위치 | 비고 |
 |------|------|------|
-| API 키 | `.env`, `GEMINI_API_KEY` | `config*.example.env`는 빈 값만 |
+| API 키 | `.env`, `BAZE_API_KEY` | `config*.example.env`는 빈 값만 |
 | 관리자 비밀번호 | `.env` `ADMIN_PASSWORD` | 코드·HTML에 힌트 넣지 말 것 |
 | 데이터 암호화 키 | Vercel 환경변수 `SGB_DATA_KEY`, PC 사본 `.env.vercel-secrets` | 잃으면 데이터 복구 불가 |
 
