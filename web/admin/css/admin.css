@@ -2283,7 +2283,7 @@ body.admin-guide-open {
 .admin-credit[data-level="low"] .admin-credit-fill { background: #f04452; }
 .admin-credit[data-level="low"] .admin-credit-percent { color: #f04452; }
 
-html.has-session #adminGate {
+html.auth-pending #adminGate {
   display: none;
 }
 

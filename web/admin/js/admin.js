@@ -1080,7 +1080,7 @@
   }
 
   function showGate() {
-    document.documentElement.classList.remove("has-session");
+    document.documentElement.classList.remove("auth-pending");
     gate.hidden = false;
     app.hidden = true;
     const gauge = document.getElementById("creditGauge");
@@ -1090,6 +1090,7 @@
   }
 
   function showApp() {
+    document.documentElement.classList.remove("auth-pending");
     gate.hidden = true;
     app.hidden = false;
     const footer = document.getElementById("adminFooter");
