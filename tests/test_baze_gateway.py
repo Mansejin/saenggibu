@@ -76,3 +76,26 @@ def test_http_error_keeps_status_for_retry_classification():
 
     assert _classify_error(bg.GatewayError(429, "slow down")) is _ErrorKind.RATE_LIMIT
     assert _classify_error(bg.GatewayError(503, "busy")) is _ErrorKind.TRANSIENT
+
+
+def test_credit_remaining_reads_total():
+    class _Resp:
+        status_code = 200
+
+        @staticmethod
+        def json():
+            return {"total": {"quota": 61800.0, "used": 12328.71, "remaining": 49471.29}}
+
+    class _Client:
+        @staticmethod
+        def get(url, headers, timeout):
+            assert url.endswith("/credits")
+            return _Resp()
+
+    with patch.object(bg, "_http", return_value=_Client()):
+        assert bg.credit_remaining() == 49471.29
+
+
+def test_credit_remaining_none_without_key(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.delenv("BAZE_API_KEY")
+    assert bg.credit_remaining() is None

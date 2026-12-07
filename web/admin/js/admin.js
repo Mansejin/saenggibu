@@ -1641,12 +1641,16 @@
 
   function formatUsage(usage) {
     if (!usage) return "";
+    const credits =
+      typeof usage.credits_remaining === "number"
+        ? ` · 크레딧 ${Math.floor(usage.credits_remaining).toLocaleString("ko-KR")} 남음`
+        : "";
     if (usage.unlimited) {
-      return `이번 달 ${usage.generations_used}건 작성`;
+      return `이번 달 ${usage.generations_used}건 작성${credits}`;
     }
     const left = usage.generations_remaining ?? 0;
     const limit = usage.generations_limit ?? 0;
-    return `무료 플랜 · 이번 달 ${left}/${limit}건 남음`;
+    return `무료 플랜 · 이번 달 ${left}/${limit}건 남음${credits}`;
   }
 
   async function loadUsage() {

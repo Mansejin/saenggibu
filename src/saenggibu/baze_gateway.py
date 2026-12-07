@@ -167,3 +167,16 @@ def list_models() -> list[str]:
     body = data.json()
     items = body.get("data") if isinstance(body, dict) else body
     return sorted(str(item.get("id") if isinstance(item, dict) else item) for item in (items or []))
+
+
+def credit_remaining() -> float | None:
+    """남은 크레딧 (월 배정 + 구매 + 조직 지급 합계). 키가 없거나 조회에 실패하면 None."""
+    try:
+        response = _http().get(f"{get_base_url()}/credits", headers=_headers(get_api_key()), timeout=5.0)
+        if response.status_code >= 400:
+            return None
+        total = (response.json() or {}).get("total") or {}
+        remaining = total.get("remaining")
+        return float(remaining) if remaining is not None else None
+    except Exception:
+        return None
