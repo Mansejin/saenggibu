@@ -63,7 +63,7 @@
   }
 
   function filePickerEmptyLabel(inputId) {
-    if (inputId === "samplesFile") return "xlsx, docx, tsv · 여러 파일 선택 가능";
+    if (inputId === "samplesFile") return "xlsx, docx, tsv";
     if (inputId === "studentsFile") return "tsv, csv, xlsx";
     const rule = FILE_RULES[inputId];
     return rule ? `${rule.label} · 파일 선택` : "선택된 파일 없음";
@@ -80,6 +80,9 @@
 
       input.addEventListener("change", () => {
         const files = input.files ? [...input.files] : [];
+        if (inputId === "samplesFile" && files.length) {
+          document.getElementById("importSamplesForm")?.requestSubmit();
+        }
         if (!nameEl) return;
 
         if (!files.length) {
@@ -1124,7 +1127,7 @@
   };
 
   const MEMO_TARGET_OPTIONS = ["행발", "세특", "자율", "동아리", "진로"];
-  const UI_WRITE_SECTIONS = ["행발", "세특", "자율", "동아리", "진로"];
+  const UI_WRITE_SECTIONS = ["전체", "행발", "세특", "자율", "동아리", "진로"];
   let memoEditStudentId = null;
   let memoEditStudentData = null;
   let samplesCache = [];
@@ -1587,10 +1590,10 @@
   }
 
   function updateWriteSectionUi() {
-    const section = document.querySelector('input[name="writeSection"]:checked')?.value || "행발";
+    const section = document.querySelector('input[name="writeSection"]:checked')?.value || "전체";
     const btn = document.getElementById("runBatchBtn");
     if (btn) {
-      btn.textContent = "AI 일괄 작성";
+      btn.textContent = section === "전체" ? "작성 시작" : `${section} 작성 시작`;
     }
     if (UI_WRITE_SECTIONS.includes(section)) {
       sessionStorage.setItem("sgb_write_section", section);
@@ -1612,7 +1615,7 @@
   function formatUsage(usage) {
     if (!usage) return "";
     if (usage.unlimited) {
-      return `무제한 · 이번 달 ${usage.generations_used}건 작성`;
+      return `이번 달 ${usage.generations_used}건 작성`;
     }
     const left = usage.generations_remaining ?? 0;
     const limit = usage.generations_limit ?? 0;
@@ -2038,6 +2041,9 @@
     const total = totalCount ?? samplesCache.length;
 
     if (countBadge) countBadge.textContent = `${total}건`;
+    if (toolbar) toolbar.hidden = total === 0;
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    if (analyzeBtn) analyzeBtn.disabled = total === 0;
     if (countEl) {
       countEl.textContent = checkedCount ? `${checkedCount}건 선택됨` : "";
     }
@@ -2271,7 +2277,7 @@
       const data = await api("/api/patterns");
       editor.value = data.style_guide || "";
     } catch {
-      editor.placeholder = "①에서 샘플을 올리고 분석을 실행한 뒤 여기서 확인·수정할 수 있습니다.";
+      editor.placeholder = "① 스타일 학습에서 분석하면 여기에 채워집니다.";
     }
   }
 
@@ -2715,11 +2721,16 @@
       showToast(error.message);
     }
   });
+  document.getElementById("styleGuideEditor")?.addEventListener("input", (event) => {
+    const btn = document.getElementById("saveStyleBtn");
+    if (btn) btn.disabled = !event.target.value.trim();
+  });
   document.getElementById("saveStyleBtn")?.addEventListener("click", async () => {
     const style_guide = document.getElementById("styleGuideEditor").value;
     try {
       await api("/api/patterns/style-guide", { method: "PUT", body: { style_guide } });
-      showToast("스타일 저장됨");
+      document.getElementById("saveStyleBtn").disabled = true;
+      showToast("저장됨");
     } catch (error) {
       showToast(error.message);
     }
@@ -2970,8 +2981,9 @@
         "샘플 수에 따라 1~3분 걸릴 수 있습니다.",
         () => api("/api/analyze?use_gemini=true", { method: "POST" })
       );
-      showToast("분석 완료 · ② 스타일 설정에서 확인하세요");
+      showToast("분석 완료");
       await loadStyleGuide();
+      document.querySelector('.admin-tab[data-tab="style"]')?.click();
     } catch (error) {
       showToast(error.message);
     }
@@ -2986,12 +2998,12 @@
       return;
     }
     const sectionLabel = WRITE_SECTION_LABELS[section] || section;
-    const runTitle = "AI 일괄 작성";
+    const runTitle = section === "전체" ? "일괄 작성" : `${sectionLabel} 일괄 작성`;
     try {
       const data = await withAsyncRun(
         runTitle,
-        `${sectionLabel} · 미작성 전원`,
-        "진행 상황을 표시합니다. 창을 닫지 마세요.",
+        section === "전체" ? "학생별 작성 항목 중 미작성 전부" : `${sectionLabel} 미작성 전원`,
+        "창을 닫지 마세요.",
         buildRunPayload()
       );
       const errCount = (data.errors || []).length;

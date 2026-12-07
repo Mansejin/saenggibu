@@ -422,6 +422,20 @@
   background: #e5484d;
 }
 
+.admin-btn:disabled,
+.admin-btn:disabled:hover {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.admin-btn:not(.secondary):disabled:hover {
+  background: var(--blue);
+}
+
+.admin-btn.danger:disabled:hover {
+  background: #e5484d;
+}
+
 .admin-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -444,6 +458,11 @@
   background: var(--blue-light);
   color: var(--blue);
   font-weight: 600;
+}
+
+.admin-samples-toolbar[hidden],
+.admin-samples-pagination[hidden] {
+  display: none;
 }
 
 .admin-panel[hidden] {
