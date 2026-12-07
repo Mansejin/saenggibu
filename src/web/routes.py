@@ -18,7 +18,11 @@ from src.saenggibu.pii_mask import mask_pii_enabled, mask_student_names_enabled
 from src.saenggibu.writing_guides import get_writing_guide
 from src.saenggibu.job_queue import claim_stalled_job, create_run_job, execute_run_job, get_job
 from src.saenggibu.inspector.issues import report_to_dict
-from src.saenggibu.inspector.runner import inspect_batch, inspect_student_by_id
+from src.saenggibu.inspector.runner import inspect_batch, inspect_student_by_id, inspect_text
+from src.saenggibu.inspector.rules import get_volume_limits, measure_volume
+from src.saenggibu.auto_review import WriteOptions, effective_limits
+from src.saenggibu.generator import generate_single
+from src.saenggibu.api_errors import friendly_api_error
 from src.saenggibu.neis_format import parse_neis_paste
 from src.saenggibu.models import StudentInput
 from src.saenggibu.pattern_analyzer import analyze_and_save, load_patterns, update_style_guide
@@ -101,6 +105,24 @@ class RunRequest(BaseModel):
     all_targets: bool = False
     limit: int | None = None
     drafts: list[RunDraftItem] = Field(default_factory=list)
+    target_bytes: int | None = None
+    direction: str = ""
+
+
+class SingleGenerateRequest(BaseModel):
+    section: str
+    notes: str = ""
+    subject: str = ""
+    info: dict[str, Any] = Field(default_factory=dict)
+    target_bytes: int | None = None
+    direction: str = ""
+
+
+class InspectTextRequest(BaseModel):
+    text: str
+    section: str = "세특"
+    subject: str = ""
+    student_name: str = ""
 
 
 class ParseStudentRequest(BaseModel):
@@ -783,6 +805,64 @@ def _run_draft_payload(drafts: list[RunDraftItem]) -> list[dict[str, Any]]:
     ]
 
 
+def _write_options(payload: Any) -> dict[str, Any]:
+    return WriteOptions.from_dict({"target_bytes": payload.target_bytes, "direction": payload.direction}).to_dict()
+
+
+def _section_key(section: str, subject: str = "") -> str:
+    if section == "행발":
+        return "행발"
+    if section == "세특":
+        return f"세특:{subject.strip() or '과목'}"
+    return f"창체:{section}"
+
+
+def _volume_payload(text: str, section_key: str, options: WriteOptions | None = None) -> dict[str, Any]:
+    limits = effective_limits(section_key, options)
+    return {"bytes": measure_volume(text, section_key), **limits}
+
+
+@router.get("/volume-limits")
+def api_volume_limits(_: AdminSession = Depends(require_admin)) -> dict[str, Any]:
+    return {kind: get_volume_limits(key) for kind, key in (("행발", "행발"), ("세특", "세특:과목"), ("창체", "창체:자율"))}
+
+
+@router.post("/generate/single")
+def api_generate_single(payload: SingleGenerateRequest, _: AdminSession = Depends(require_admin)) -> dict[str, Any]:
+    options = WriteOptions.from_dict({"target_bytes": payload.target_bytes, "direction": payload.direction})
+    try:
+        key, text = generate_single(
+            payload.section.strip(),
+            notes=payload.notes,
+            subject=payload.subject,
+            info=payload.info,
+            options=options,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        logger.exception("single generate failed")
+        raise HTTPException(status_code=502, detail=friendly_api_error(exc)) from exc
+    report = inspect_text(text, section_key=key)
+    return {
+        "section_key": key,
+        "text": text,
+        "volume": _volume_payload(text, key, options),
+        "report": report_to_dict(report),
+        **gemini_models_for_api(),
+    }
+
+
+@router.post("/inspect/text")
+def api_inspect_text(payload: InspectTextRequest, _: AdminSession = Depends(require_admin)) -> dict[str, Any]:
+    text = payload.text.strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="검사할 문장을 입력하세요.")
+    key = _section_key(payload.section.strip(), payload.subject)
+    report = inspect_text(text, section_key=key, student_name=payload.student_name.strip())
+    return {"section_key": key, "volume": _volume_payload(text, key), "report": report_to_dict(report)}
+
+
 @router.post("/run/async")
 def api_run_async(
     payload: RunRequest,
@@ -795,6 +875,7 @@ def api_run_async(
             student_id=payload.student_id,
             limit=payload.limit,
             drafts=_run_draft_payload(payload.drafts),
+            options=_write_options(payload),
         )
     else:
         try:
@@ -806,6 +887,7 @@ def api_run_async(
             student_id=payload.student_id,
             limit=payload.limit,
             drafts=_run_draft_payload(payload.drafts),
+            options=_write_options(payload),
         )
     background_tasks.add_task(execute_run_job, job.id, job.lease_token)
     return {

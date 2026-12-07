@@ -55,7 +55,7 @@ def test_execute_all_targets_single_student(
     )
     calls: list[list[str]] = []
 
-    def fake_generate(current: StudentInput, *, sections, progress=None):
+    def fake_generate(current: StudentInput, *, sections, progress=None, options=None):
         calls.append(list(sections))
         current.generated = dict(current.generated or {})
         section = sections[0]
@@ -90,7 +90,7 @@ def test_job_resumes_after_budget(jobs_dir: Path, monkeypatch: pytest.MonkeyPatc
     by_id = {s.id: s for s in students}
     calls: list[str] = []
 
-    def fake_generate(current: StudentInput, *, sections, progress=None):
+    def fake_generate(current: StudentInput, *, sections, progress=None, options=None):
         calls.append(current.id)
         current.generated = {"행발": f"{current.id} 본문"}
         current.status = "done"
@@ -141,7 +141,7 @@ def test_parallel_wave_runs_distinct_students(jobs_dir: Path, monkeypatch: pytes
     lock = threading.Lock()
     barrier = threading.Barrier(3, timeout=5)
 
-    def fake_generate(current: StudentInput, *, sections, progress=None):
+    def fake_generate(current: StudentInput, *, sections, progress=None, options=None):
         nonlocal active, peak
         with lock:
             active += 1

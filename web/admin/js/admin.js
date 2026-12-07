@@ -730,6 +730,12 @@
     if (limit) payload.limit = limit;
     const drafts = buildRunDraftsPayload();
     if (drafts.length) payload.drafts = drafts;
+    const direction = document.getElementById("classDirection")?.value.trim();
+    if (direction) payload.direction = direction;
+    const targetField = document.getElementById("classTargetField");
+    if (targetField && !targetField.hidden && section !== "전체") {
+      payload.target_bytes = Number(document.getElementById("classTarget")?.value) || null;
+    }
     if (section === "전체") {
       payload.all_targets = true;
       return payload;
@@ -1736,12 +1742,14 @@
       const data = await api("/api/students");
       const students = mergeStudentsWithDrafts(data.students);
       if (!students.length) {
+        renderClassPendingSummary([]);
         tbody.innerHTML = `<tr><td colspan="5" class="admin-muted">등록된 학생이 없습니다.</td></tr>`;
         selectedStudentIds.clear();
         updateStudentSelectionUi(0);
         return;
       }
       detailOrder.students = [];
+      renderClassPendingSummary(students);
       tbody.innerHTML = students
       .map((s) => {
         const checked = selectedStudentIds.has(s.id) ? "checked" : "";
@@ -1849,7 +1857,7 @@
         (s) => s.status === "done" || s.status === "partial" || Object.keys(s.generated || {}).length
       );
       if (!reviewable.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="admin-muted">아직 작성된 생기부가 없습니다. ④에서 일괄 작성을 실행하세요.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="admin-muted">아직 작성된 생기부가 없습니다. 작성 메뉴의 반 전체에서 작성하세요.</td></tr>`;
         selectedReviewIds.clear();
         detailOrder.review = [];
         updateReviewSelectionUi(0);
@@ -2084,7 +2092,7 @@
             generated: s.generated,
           }));
         if (!students.length) {
-          throw new Error("보낼 작성본이 없습니다. ④에서 작성을 실행하세요.");
+          throw new Error("보낼 작성본이 없습니다. 작성 메뉴에서 먼저 작성하세요.");
         }
         response = await fetch(`${API_BASE}/api/students/export/xlsx`, {
           method: "POST",
@@ -2377,7 +2385,7 @@
       const data = await api("/api/patterns");
       editor.value = data.style_guide || "";
     } catch {
-      editor.placeholder = "① 스타일 학습에서 분석하면 여기에 채워집니다.";
+      editor.placeholder = "샘플을 분석하면 여기에 채워집니다.";
     }
   }
 
@@ -2596,7 +2604,8 @@
       if (tab === "detail") return;
       if (!document.getElementById("panelDetail")?.hidden && !confirmLeaveDetail()) return;
       switchTab(tab);
-      if (tab === "learn" || tab === "samples") loadSamples();
+      if (tab === "style") loadSamples();
+      if (tab === "inspect" || tab === "write") loadVolumeLimits().catch(() => {});
     });
   });
 
@@ -2618,7 +2627,7 @@
     }
     if (target.dataset.action === "run-one") {
       const studentName = target.closest("tr")?.children[1]?.textContent?.trim() || "학생";
-      // 행의 작성 버튼은 ④ 선택과 관계없이 이 학생의 남은 항목을 모두 쓴다.
+      // 행의 작성 버튼은 반 전체 영역 선택과 관계없이 이 학생의 남은 항목을 모두 쓴다.
       const payload = { student_id: id, all_targets: true };
       const drafts = buildRunDraftsPayload();
       if (drafts.length) payload.drafts = drafts;
@@ -3128,7 +3137,7 @@
       );
       showToast("분석 완료");
       await loadStyleGuide();
-      document.querySelector('.admin-tab[data-tab="style"]')?.click();
+      document.getElementById("styleGuideCard")?.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (error) {
       showToast(error.message);
     }
@@ -3171,6 +3180,7 @@
       loadStyleGuide(),
       loadUsage(),
       loadModelSetting(),
+      initWritePanels(),
     ]);
     const failed = results.filter((result) => result.status === "rejected");
     if (failed.length) {
@@ -3183,7 +3193,7 @@
       }
     }
     await initWritingTips();
-    switchTab("learn");
+    switchTab("write");
   }
 
   document.querySelector(".admin-grade-pick")?.addEventListener("click", (event) => {
@@ -3219,16 +3229,394 @@
     }
   });
 
+  // ───── 작성 화면 (한 명 / 반 전체) ─────
+  const TRAIT_GROUPS = [
+    { name: "학교생활", chips: ["성실함", "책임감 있음", "규칙을 잘 지킴", "맡은 역할에 충실함"], growth: ["지각이 잦음"] },
+    { name: "교우관계", chips: ["배려심 있음", "친구를 잘 도움", "협력을 잘함", "갈등을 잘 중재함"], growth: ["교우관계 개선 필요"] },
+    { name: "인성", chips: ["예의 바름", "정직함", "공감 능력이 높음", "봉사 정신이 있음"], growth: ["감정 조절 연습 중"] },
+    { name: "교과학습", chips: ["수업 태도 우수", "질문이 많음", "탐구심이 강함", "꾸준히 복습함"], growth: ["집중력 향상 필요"] },
+    { name: "개별특성", chips: ["리더십 있음", "창의적임", "꼼꼼함", "긍정적임"], growth: ["자신감 향상 필요"] },
+  ];
+  const CHANGCHE_SECTIONS = ["자율", "동아리", "봉사", "진로"];
+  let volumeLimits = null;
+  let lastSingleRange = null;
+
+  function formatBytes(value) {
+    return `${Number(value || 0).toLocaleString("ko-KR")}B`;
+  }
+
+  function limitsFor(section) {
+    if (!volumeLimits) return null;
+    if (section === "행발") return volumeLimits.행발;
+    if (section === "세특") return volumeLimits.세특;
+    return volumeLimits.창체;
+  }
+
+  async function loadVolumeLimits() {
+    if (volumeLimits) return volumeLimits;
+    try {
+      volumeLimits = await api("/api/volume-limits");
+    } catch {
+      volumeLimits = null;
+    }
+    return volumeLimits;
+  }
+
+  function setupRange(input, output, section) {
+    const limits = limitsFor(section);
+    if (!input || !limits) return;
+    input.min = String(Math.max(100, Math.round(limits.hard_max * 0.3 / 10) * 10));
+    input.max = String(limits.hard_max);
+    input.value = String(limits.max);
+    if (output) output.textContent = formatBytes(input.value);
+  }
+
+  function selectedSingleSection() {
+    return document.querySelector('input[name="singleSection"]:checked')?.value || "행발";
+  }
+
+  function updateSingleSectionUi() {
+    const section = selectedSingleSection();
+    const block = CHANGCHE_SECTIONS.includes(section) ? "창체" : section;
+    document.querySelectorAll("[data-single-block]").forEach((el) => {
+      el.hidden = el.dataset.singleBlock !== block;
+    });
+    const label = document.getElementById("singleChangcheLabel");
+    if (label) label.textContent = `${section} 활동 메모`;
+    setupRange(document.getElementById("singleTarget"), document.getElementById("singleTargetValue"), section);
+  }
+
+  function renderTraitChips() {
+    const box = document.getElementById("traitGroups");
+    if (!box) return;
+    box.innerHTML = TRAIT_GROUPS.map(
+      (group) => `<div class="admin-trait-row">
+        <span class="admin-trait-name">${escapeHtml(group.name)}</span>
+        <div class="admin-trait-chips">${[
+          ...group.chips.map((chip) => `<button type="button" class="admin-trait-chip" data-trait="${escapeAttr(chip)}">${escapeHtml(chip)}</button>`),
+          ...group.growth.map((chip) => `<button type="button" class="admin-trait-chip is-growth" data-trait="${escapeAttr(chip)}">${escapeHtml(chip)}</button>`),
+        ].join("")}</div>
+      </div>`
+    ).join("");
+    syncTraitChips();
+  }
+
+  function haengbalTraits() {
+    const area = document.getElementById("singleHaengbal");
+    return (area?.value || "").split(/[,\n]/).map((item) => item.trim()).filter(Boolean);
+  }
+
+  function syncTraitChips() {
+    const current = new Set(haengbalTraits());
+    document.querySelectorAll(".admin-trait-chip").forEach((chip) => {
+      chip.classList.toggle("is-on", current.has(chip.dataset.trait));
+    });
+  }
+
+  function toggleTrait(trait) {
+    const area = document.getElementById("singleHaengbal");
+    if (!area) return;
+    const items = haengbalTraits();
+    const next = items.includes(trait) ? items.filter((item) => item !== trait) : [...items, trait];
+    area.value = next.join(", ");
+    syncTraitChips();
+  }
+
+  async function findSingleStandards() {
+    const list = document.getElementById("singleStandards");
+    const subject = document.getElementById("singleSubject")?.value.trim();
+    if (!list) return;
+    if (!subject) {
+      showToast("과목을 먼저 입력하세요.");
+      return;
+    }
+    const params = new URLSearchParams({
+      subject,
+      career: document.getElementById("singleCareer")?.value.trim() || "",
+      assessment_type: document.getElementById("singleAssessment")?.value.trim() || "",
+      topic: document.getElementById("singleTopic")?.value.trim() || "",
+      content: document.getElementById("singleContent")?.value.trim() || "",
+      limit: "5",
+    });
+    try {
+      const data = await api(`/api/curriculum/standards?${params}`);
+      if (!data.resolved || !data.standards?.length) {
+        list.innerHTML = `<li class="admin-muted">맞는 성취기준을 찾지 못했습니다.</li>`;
+      } else {
+        list.innerHTML = data.standards
+          .map(
+            (item) =>
+              `<li><span class="std-code">${escapeHtml(item.code)}</span>${escapeHtml(item.text)}${
+                item.unit ? ` <span class="admin-muted">(${escapeHtml(item.unit)})</span>` : ""
+              }</li>`
+          )
+          .join("");
+      }
+      list.hidden = false;
+    } catch (error) {
+      showToast(error.message);
+    }
+  }
+
+  function renderByteMeter(meter, label, volume) {
+    if (!meter || !volume) return;
+    const hard = volume.hard_max || volume.max || 1;
+    const fill = meter.querySelector(".admin-byte-fill");
+    const target = meter.querySelector(".admin-byte-target");
+    if (fill) fill.style.width = `${Math.min(100, (volume.bytes / hard) * 100)}%`;
+    if (target) {
+      target.style.left = `${(volume.min / hard) * 100}%`;
+      target.style.width = `${Math.max(0, ((volume.max - volume.min) / hard) * 100)}%`;
+    }
+    meter.dataset.state = volume.bytes > hard ? "over" : volume.bytes < volume.min ? "low" : "ok";
+    if (label) {
+      label.textContent = `${formatBytes(volume.bytes)} · 목표 ${formatBytes(volume.min)}~${formatBytes(volume.max)} · 한도 ${formatBytes(hard)}`;
+    }
+  }
+
+  function renderIssueList(el, report) {
+    if (!el) return;
+    const issues = (report?.issues || []).filter((issue) => issue.severity !== "info");
+    if (!issues.length) {
+      el.innerHTML = `<li class="is-ok">문제 없음</li>`;
+      return;
+    }
+    el.innerHTML = issues
+      .map(
+        (issue) =>
+          `<li class="is-${issue.severity === "error" ? "error" : "warning"}">${escapeHtml(issue.message)}${
+            issue.detail ? ` <span class="admin-muted">${escapeHtml(issue.detail)}</span>` : ""
+          }</li>`
+      )
+      .join("");
+  }
+
+  function renderSingleResult(data) {
+    document.getElementById("singleEmpty").hidden = true;
+    document.getElementById("singleOutput").hidden = false;
+    document.getElementById("singleResultActions").hidden = false;
+    if (typeof data.text === "string") document.getElementById("singleText").value = data.text;
+    if (data.volume && lastSingleRange) {
+      data.volume = { ...data.volume, min: lastSingleRange.min, max: lastSingleRange.max };
+    }
+    const meter = document.querySelector("#singleOutput .admin-byte-meter");
+    renderByteMeter(meter, document.getElementById("singleByteLabel"), data.volume);
+    renderIssueList(document.getElementById("singleIssues"), data.report);
+  }
+
+  function buildSinglePayload() {
+    const section = selectedSingleSection();
+    const payload = {
+      section,
+      target_bytes: Number(document.getElementById("singleTarget")?.value) || null,
+      direction: document.getElementById("singleDirection")?.value.trim() || "",
+    };
+    if (section === "행발") {
+      payload.notes = document.getElementById("singleHaengbal")?.value.trim() || "";
+      if (!payload.notes) throw new Error("학생 특성을 입력하세요.");
+    } else if (section === "세특") {
+      payload.subject = document.getElementById("singleSubject")?.value.trim() || "";
+      if (!payload.subject) throw new Error("과목을 입력하세요.");
+      const content = document.getElementById("singleContent")?.value.trim() || "";
+      if (!content) throw new Error("활동 내용을 입력하세요.");
+      payload.info = {
+        career: document.getElementById("singleCareer")?.value.trim() || "",
+        assessment_type: document.getElementById("singleAssessment")?.value.trim() || "",
+        topic: document.getElementById("singleTopic")?.value.trim() || "",
+        content,
+        activities: [content],
+        notes: content,
+      };
+    } else {
+      payload.notes = document.getElementById("singleChangche")?.value.trim() || "";
+      if (!payload.notes) throw new Error("활동 메모를 입력하세요.");
+    }
+    return payload;
+  }
+
+  let singleLastPayload = null;
+  let singleLastKey = "";
+
+  async function runSingleWrite(payload) {
+    const btn = document.getElementById("singleSubmitBtn");
+    if (btn) btn.disabled = true;
+    try {
+      const data = await withBusy(
+        "작성",
+        `${payload.section}을 작성하고 있습니다.`,
+        "검사 후 문제가 있으면 한 번 고쳐 씁니다. 30초~1분 걸립니다.",
+        () => api("/api/generate/single", { method: "POST", body: { ...payload } })
+      );
+      singleLastPayload = payload;
+      singleLastKey = data.section_key;
+      lastSingleRange = data.volume ? { min: data.volume.min, max: data.volume.max } : null;
+      renderSingleResult(data);
+      loadUsage().catch(() => {});
+    } catch (error) {
+      showToast(error.message);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function inspectSingleText() {
+    const text = document.getElementById("singleText")?.value || "";
+    if (!text.trim() || !singleLastPayload) return;
+    try {
+      const data = await api("/api/inspect/text", {
+        method: "POST",
+        body: { text, section: singleLastPayload.section, subject: singleLastPayload.subject || "" },
+      });
+      renderSingleResult({ volume: data.volume, report: data.report });
+      showToast("검사 완료");
+    } catch (error) {
+      showToast(error.message);
+    }
+  }
+
+  function setWriteMode(mode) {
+    document.querySelectorAll("[data-write-mode]").forEach((btn) => {
+      const on = btn.dataset.writeMode === mode;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-selected", String(on));
+    });
+    document.getElementById("writeSingle").hidden = mode !== "single";
+    document.getElementById("writeClass").hidden = mode !== "class";
+    sessionStorage.setItem("sgb_write_mode", mode);
+  }
+
+  function updateClassTargetUi() {
+    const section = document.querySelector('input[name="writeSection"]:checked')?.value || "전체";
+    const field = document.getElementById("classTargetField");
+    if (!field) return;
+    field.hidden = section === "전체" || !limitsFor(section);
+    if (!field.hidden) setupRange(document.getElementById("classTarget"), document.getElementById("classTargetValue"), section);
+  }
+
+  function renderClassPendingSummary(students) {
+    const el = document.getElementById("classPendingSummary");
+    if (!el) return;
+    let people = 0;
+    let items = 0;
+    for (const student of students || []) {
+      if (student.status === "done") continue;
+      const pending = pendingItems(student);
+      if (!pending.length) continue;
+      people += 1;
+      items += pending.length;
+    }
+    el.textContent = people ? `작성할 학생 ${people}명 · 항목 ${items}개` : "남은 작성 항목이 없습니다.";
+  }
+
+  async function runInspector(event) {
+    event.preventDefault();
+    const text = document.getElementById("inspectText")?.value || "";
+    if (!text.trim()) {
+      showToast("검사할 문장을 넣으세요.");
+      return;
+    }
+    const section = document.getElementById("inspectSection")?.value || "세특";
+    try {
+      const data = await api("/api/inspect/text", {
+        method: "POST",
+        body: { text, section, student_name: document.getElementById("inspectName")?.value.trim() || "" },
+      });
+      document.getElementById("inspectEmpty").hidden = true;
+      document.getElementById("inspectOutput").hidden = false;
+      renderByteMeter(
+        document.querySelector("#inspectOutput .admin-byte-meter"),
+        document.getElementById("inspectByteLabel"),
+        data.volume
+      );
+      renderIssueList(document.getElementById("inspectIssues"), data.report);
+    } catch (error) {
+      showToast(error.message);
+    }
+  }
+
+  function inspectTipsSection(section) {
+    return CHANGCHE_SECTIONS.includes(section) ? "창체" : section;
+  }
+
+  async function initWritePanels() {
+    renderTraitChips();
+    await loadVolumeLimits();
+    updateSingleSectionUi();
+    updateClassTargetUi();
+    const savedMode = sessionStorage.getItem("sgb_write_mode");
+    setWriteMode(savedMode === "class" ? "class" : "single");
+    const inspectSection = document.getElementById("inspectSection");
+    loadWritingTipsPanel(inspectTipsSection(inspectSection?.value || "세특"), document.getElementById("inspectTips"));
+  }
+
+  document.querySelectorAll("[data-write-mode]").forEach((btn) => {
+    btn.addEventListener("click", () => setWriteMode(btn.dataset.writeMode));
+  });
+  document.getElementById("singleSectionChips")?.addEventListener("change", updateSingleSectionUi);
+  document.getElementById("traitGroups")?.addEventListener("click", (event) => {
+    const chip = event.target.closest(".admin-trait-chip");
+    if (chip) toggleTrait(chip.dataset.trait);
+  });
+  document.getElementById("singleHaengbal")?.addEventListener("input", syncTraitChips);
+  document.getElementById("singleTarget")?.addEventListener("input", (event) => {
+    document.getElementById("singleTargetValue").textContent = formatBytes(event.target.value);
+  });
+  document.getElementById("classTarget")?.addEventListener("input", (event) => {
+    document.getElementById("classTargetValue").textContent = formatBytes(event.target.value);
+  });
+  document.getElementById("singleStandardsBtn")?.addEventListener("click", findSingleStandards);
+  document.getElementById("singleForm")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    let payload;
+    try {
+      payload = buildSinglePayload();
+    } catch (error) {
+      showToast(error.message);
+      return;
+    }
+    runSingleWrite(payload);
+  });
+  document.getElementById("singleRetryBtn")?.addEventListener("click", () => {
+    if (singleLastPayload) runSingleWrite(singleLastPayload);
+  });
+  document.getElementById("singleInspectBtn")?.addEventListener("click", inspectSingleText);
+  document.getElementById("singleText")?.addEventListener("input", () => {
+    const meter = document.querySelector("#singleOutput .admin-byte-meter");
+    if (!meter || !lastSingleRange || !singleLastKey) return;
+    const text = document.getElementById("singleText").value;
+    let bytes = 0;
+    for (const ch of text) bytes += ch === "\n" ? 2 : ch.charCodeAt(0) > 127 ? 3 : 1;
+    const hard = limitsFor(singleLastPayload?.section)?.hard_max || lastSingleRange.max;
+    renderByteMeter(meter, document.getElementById("singleByteLabel"), { bytes, ...lastSingleRange, hard_max: hard });
+  });
+  document.getElementById("singleCopyBtn")?.addEventListener("click", async () => {
+    const text = document.getElementById("singleText")?.value || "";
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast("복사했습니다");
+    } catch {
+      document.getElementById("singleText")?.select();
+      showToast("복사하지 못했습니다. 직접 선택해 복사하세요.");
+    }
+  });
+  document.getElementById("inspectForm")?.addEventListener("submit", runInspector);
+  document.getElementById("inspectSection")?.addEventListener("change", (event) => {
+    loadWritingTipsPanel(inspectTipsSection(event.target.value), document.getElementById("inspectTips"));
+  });
+
   async function bootstrap() {
     initDevOnlyUi();
     setupFilePickers();
     initStudentFormControls();
     restoreWriteSectionChoice();
-    document.getElementById("writeSectionChoices")?.addEventListener("change", updateWriteSectionUi);
+    document.getElementById("writeSectionChoices")?.addEventListener("change", () => {
+      updateWriteSectionUi();
+      updateClassTargetUi();
+    });
     updateWriteSectionUi();
     updateStudentMemoPanels();
     bindCurriculumInputs();
-    const expectedPanels = ["panelLearn", "panelStyle", "panelStudents", "panelReview"];
+    const expectedPanels = ["panelWrite", "panelStyle", "panelStudents", "panelReview", "panelInspect"];
     const missing = expectedPanels.filter((id) => !document.getElementById(id));
     if (missing.length) {
       showToast("관리자 UI가 오래됐습니다. 브라우저 캐시를 초기화하고 새로고침하세요.");

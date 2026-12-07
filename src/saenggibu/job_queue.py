@@ -11,6 +11,7 @@ from typing import Any
 
 from . import datastore
 from .api_errors import friendly_api_error
+from .auto_review import WriteOptions
 from .config import JOBS_DIR, ensure_data_dirs
 from .generator import generate_for_student
 from .io_utils import save_json
@@ -46,6 +47,7 @@ class RunJob:
     result: dict[str, Any] = field(default_factory=dict)
     errors: list[dict[str, str]] = field(default_factory=list)
     drafts: list[dict[str, Any]] = field(default_factory=list)
+    options: dict[str, Any] = field(default_factory=dict)
     created_at: str = ""
     updated_at: str = ""
     planned: bool = False
@@ -103,6 +105,7 @@ def create_run_job(
     student_id: str | None = None,
     limit: int | None = None,
     drafts: list[dict[str, Any]] | None = None,
+    options: dict[str, Any] | None = None,
 ) -> RunJob:
     ensure_data_dirs()
     if all_targets:
@@ -116,6 +119,7 @@ def create_run_job(
         student_id=student_id,
         limit=limit,
         drafts=drafts or [],
+        options=options or {},
         created_at=_now_iso(),
         updated_at=_now_iso(),
     )
@@ -208,7 +212,9 @@ def _interleave_by_student(tasks: list[list[str]]) -> list[list[str]]:
     return [task for _, _, task in sorted(keyed)]
 
 
-def _run_wave(job_id: str, runnable: list[tuple[Any, str]]) -> list[tuple[Any, Any]]:
+def _run_wave(
+    job_id: str, runnable: list[tuple[Any, str]], options: WriteOptions | None = None
+) -> list[tuple[Any, Any]]:
     """[(student, updated 또는 예외)] — 입력 순서 유지."""
     if len(runnable) == 1:
         student, section = runnable[0]
@@ -216,6 +222,7 @@ def _run_wave(job_id: str, runnable: list[tuple[Any, str]]) -> list[tuple[Any, A
             updated = generate_for_student(
                 student,
                 sections=[section],
+                options=options,
                 progress=lambda sec, message, s=student, sec_name=section: _update_job_progress(
                     job_id, message, s.display_name, sec_name
                 ),
@@ -229,7 +236,7 @@ def _run_wave(job_id: str, runnable: list[tuple[Any, str]]) -> list[tuple[Any, A
 
     with ThreadPoolExecutor(max_workers=len(runnable)) as pool:
         futures = [
-            (student, pool.submit(generate_for_student, student, sections=[section], progress=_quiet))
+            (student, pool.submit(generate_for_student, student, sections=[section], progress=_quiet, options=options))
             for student, section in runnable
         ]
         results: list[tuple[Any, Any]] = []
@@ -370,7 +377,7 @@ def execute_run_job(job_id: str, lease_token: str | None = None) -> RunJob:
                 _set_lease(job, lease_token)
                 save_job(job)
 
-            for student, outcome in _run_wave(job_id, runnable):
+            for student, outcome in _run_wave(job_id, runnable, WriteOptions.from_dict(job.options)):
                 if isinstance(outcome, BaseException):
                     if _is_single(job):
                         raise outcome

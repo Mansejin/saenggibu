@@ -18,7 +18,7 @@
   <title>생기부 작성 · 관리자</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <link rel="stylesheet" href="/admin-static/css/style.css">
-  <link rel="stylesheet" href="/admin-static/css/admin.css?v=20261207g">
+  <link rel="stylesheet" href="/admin-static/css/admin.css?v=20261207h">
 </head>
 <body data-api-base="" data-assets-base="/admin-static">
   <div class="page admin-page">
@@ -39,22 +39,6 @@
       </div>
     </header>
 
-    <aside id="creditGauge" class="admin-credit" hidden aria-label="BAZE 크레딧">
-      <div class="admin-credit-head">
-        <span class="admin-credit-label">크레딧</span>
-        <span class="admin-credit-percent"></span>
-      </div>
-      <div class="admin-credit-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100">
-        <span class="admin-credit-fill"></span>
-      </div>
-      <div class="admin-credit-amount"></div>
-      <div class="admin-credit-renew"></div>
-      <label class="admin-credit-model">
-        <span class="admin-credit-label">작성 모델</span>
-        <select id="modelSelect" aria-label="작성 모델"></select>
-      </label>
-    </aside>
-
     <section id="adminGate" class="admin-gate">
       <div class="admin-card">
         <h2>관리자 로그인</h2>
@@ -74,17 +58,187 @@
     </section>
 
     <section id="adminApp" hidden>
-      <div class="admin-tabs">
-        <button class="admin-tab active" data-tab="learn" type="button">① 스타일 학습</button>
-        <button class="admin-tab" data-tab="style" type="button">② 스타일 설정</button>
-        <button class="admin-tab" data-tab="students" type="button">③ 학생 등록</button>
-        <button class="admin-tab" data-tab="review" type="button">④ 작성·검토</button>
-        <button class="admin-tab" data-tab="detail" type="button" hidden>상세</button>
+      <div class="admin-shell">
+        <nav class="admin-sidenav" aria-label="메뉴">
+          <div class="admin-tabs admin-sidenav-list">
+            <button class="admin-tab active" data-tab="write" type="button">작성</button>
+            <button class="admin-tab" data-tab="review" type="button">검토</button>
+            <button class="admin-tab" data-tab="students" type="button">학생</button>
+            <button class="admin-tab" data-tab="style" type="button">내 스타일</button>
+            <button class="admin-tab" data-tab="inspect" type="button">검사기</button>
+            <button class="admin-tab" data-tab="detail" type="button" hidden>상세</button>
+          </div>
+          <aside id="creditGauge" class="admin-credit" hidden aria-label="BAZE 크레딧">
+            <div class="admin-credit-head">
+              <span class="admin-credit-label">크레딧</span>
+              <span class="admin-credit-percent"></span>
+            </div>
+            <div class="admin-credit-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+              <span class="admin-credit-fill"></span>
+            </div>
+            <div class="admin-credit-amount"></div>
+            <div class="admin-credit-renew"></div>
+            <label class="admin-credit-model">
+              <span class="admin-credit-label">작성 모델</span>
+              <select id="modelSelect" aria-label="작성 모델"></select>
+            </label>
+          </aside>
+        </nav>
+        <div class="admin-main">
+      <div id="panelWrite" class="admin-panel">
+        <div class="admin-page-head">
+          <h2 class="admin-page-title">작성</h2>
+          <div class="admin-mode-toggle" role="tablist" aria-label="작성 방식">
+            <button type="button" class="admin-mode-btn active" data-write-mode="single" role="tab" aria-selected="true">한 명</button>
+            <button type="button" class="admin-mode-btn" data-write-mode="class" role="tab" aria-selected="false">반 전체</button>
+          </div>
+        </div>
+
+        <div id="writeSingle" class="admin-write-grid">
+          <form id="singleForm" class="admin-card admin-single-form" autocomplete="off">
+            <span class="admin-field-label">종류</span>
+            <div class="admin-chip-row" id="singleSectionChips" role="radiogroup" aria-label="종류">
+              <label class="admin-chip-radio"><input type="radio" name="singleSection" value="행발" checked><span>행발</span></label>
+              <label class="admin-chip-radio"><input type="radio" name="singleSection" value="세특"><span>세특</span></label>
+              <label class="admin-chip-radio"><input type="radio" name="singleSection" value="자율"><span>자율</span></label>
+              <label class="admin-chip-radio"><input type="radio" name="singleSection" value="동아리"><span>동아리</span></label>
+              <label class="admin-chip-radio"><input type="radio" name="singleSection" value="봉사"><span>봉사</span></label>
+              <label class="admin-chip-radio"><input type="radio" name="singleSection" value="진로"><span>진로</span></label>
+            </div>
+
+            <div class="admin-single-block" data-single-block="행발">
+              <div class="admin-trait-groups" id="traitGroups"></div>
+              <div class="admin-field">
+                <label for="singleHaengbal">학생 특성</label>
+                <textarea id="singleHaengbal" class="admin-textarea" rows="5" placeholder="태도, 교우관계, 맡은 역할, 성장한 모습"></textarea>
+              </div>
+            </div>
+
+            <div class="admin-single-block" data-single-block="세특" hidden>
+              <div class="admin-field-row">
+                <div class="admin-field">
+                  <label for="singleSubject">과목 <span class="admin-required">*</span></label>
+                  <input id="singleSubject" placeholder="생활과 윤리">
+                </div>
+                <div class="admin-field">
+                  <label for="singleCareer">진로</label>
+                  <input id="singleCareer" placeholder="사회복지학과">
+                </div>
+              </div>
+              <div class="admin-field-row">
+                <div class="admin-field">
+                  <label for="singleAssessment">수행평가 형식</label>
+                  <input id="singleAssessment" placeholder="보고서, 발표, 토론">
+                </div>
+                <div class="admin-field">
+                  <label for="singleTopic">주제</label>
+                  <input id="singleTopic" placeholder="롤스의 정의론">
+                </div>
+              </div>
+              <div class="admin-field">
+                <label for="singleContent">활동 내용</label>
+                <textarea id="singleContent" class="admin-textarea" rows="6" placeholder="수업 중 한 탐구, 발표, 산출물, 태도"></textarea>
+              </div>
+              <div class="admin-field">
+                <button id="singleStandardsBtn" class="admin-btn secondary admin-btn-sm" type="button">성취기준 찾기</button>
+                <ul id="singleStandards" class="admin-curriculum-list" hidden></ul>
+              </div>
+            </div>
+
+            <div class="admin-single-block" data-single-block="창체" hidden>
+              <div class="admin-field">
+                <label for="singleChangche" id="singleChangcheLabel">활동 메모</label>
+                <textarea id="singleChangche" class="admin-textarea" rows="6" placeholder="맡은 역할, 활동 과정, 배운 점"></textarea>
+              </div>
+            </div>
+
+            <div class="admin-field">
+              <div class="admin-range-head">
+                <label for="singleTarget">목표 분량</label>
+                <output id="singleTargetValue" for="singleTarget"></output>
+              </div>
+              <input id="singleTarget" class="admin-range" type="range" min="300" max="1500" step="10" value="1490">
+            </div>
+            <div class="admin-field">
+              <label for="singleDirection">원하는 방향 <span class="admin-muted">(선택)</span></label>
+              <textarea id="singleDirection" class="admin-textarea" rows="2" placeholder="담백하게, 탐구 과정 → 근거 → 역량 순서로"></textarea>
+            </div>
+            <button id="singleSubmitBtn" class="admin-btn admin-write-cta" type="submit">작성하기</button>
+          </form>
+
+          <section class="admin-card admin-result-card" id="singleResult" aria-live="polite">
+            <div class="admin-result-head">
+              <h3>결과</h3>
+              <div class="admin-result-actions" id="singleResultActions" hidden>
+                <button id="singleCopyBtn" class="admin-btn secondary admin-btn-sm" type="button">복사</button>
+                <button id="singleInspectBtn" class="admin-btn secondary admin-btn-sm" type="button">다시 검사</button>
+                <button id="singleRetryBtn" class="admin-btn secondary admin-btn-sm" type="button">다시 작성</button>
+              </div>
+            </div>
+            <p id="singleEmpty" class="admin-muted admin-result-empty">아직 작성한 내용이 없습니다.</p>
+            <div id="singleOutput" hidden>
+              <div class="admin-byte-meter">
+                <div class="admin-byte-bar"><span class="admin-byte-fill"></span><span class="admin-byte-target"></span></div>
+                <div class="admin-byte-label" id="singleByteLabel"></div>
+              </div>
+              <textarea id="singleText" class="admin-textarea admin-result-text" rows="14"></textarea>
+              <ul id="singleIssues" class="admin-issue-list"></ul>
+            </div>
+          </section>
+        </div>
+
+        <div id="writeClass" hidden>
+          <div class="admin-card admin-write-card">
+          <div class="admin-write-card-head">
+            <h2>반 전체 작성</h2>
+            <p id="usageText" class="admin-write-usage">이번 달 작성 횟수 확인 중…</p>
+          </div>
+          <div class="admin-write-segments" id="writeSectionChoices" role="radiogroup" aria-label="작성 영역">
+            <label class="admin-write-seg">
+              <input type="radio" name="writeSection" value="전체" checked>
+              <span class="admin-write-seg-label">전체</span>
+            </label>
+            <label class="admin-write-seg">
+              <input type="radio" name="writeSection" value="행발">
+              <span class="admin-write-seg-label">행발</span>
+            </label>
+            <label class="admin-write-seg">
+              <input type="radio" name="writeSection" value="세특">
+              <span class="admin-write-seg-label">세특</span>
+            </label>
+            <label class="admin-write-seg">
+              <input type="radio" name="writeSection" value="자율">
+              <span class="admin-write-seg-label">자율</span>
+            </label>
+            <label class="admin-write-seg">
+              <input type="radio" name="writeSection" value="동아리">
+              <span class="admin-write-seg-label">동아리</span>
+            </label>
+            <label class="admin-write-seg">
+              <input type="radio" name="writeSection" value="진로">
+              <span class="admin-write-seg-label">진로</span>
+            </label>
+          </div>
+          <p id="classPendingSummary" class="admin-muted admin-class-summary"></p>
+          <div class="admin-field" id="classTargetField" hidden>
+            <div class="admin-range-head">
+              <label for="classTarget">목표 분량</label>
+              <output id="classTargetValue" for="classTarget"></output>
+            </div>
+            <input id="classTarget" class="admin-range" type="range" min="300" max="1500" step="10" value="1490">
+          </div>
+          <div class="admin-field">
+            <label for="classDirection">원하는 방향 <span class="admin-muted">(선택, 모든 학생에게 적용)</span></label>
+            <textarea id="classDirection" class="admin-textarea" rows="2" placeholder="담백하게, 교사 관찰 문체로"></textarea>
+          </div>
+          <button id="runBatchBtn" class="admin-btn admin-write-cta" type="button">작성 시작</button>
+        </div>
+      </div>
       </div>
 
-      <div id="panelLearn" class="admin-panel">
+      <div id="panelStyle" class="admin-panel" hidden>
         <div class="admin-card">
-          <h2>스타일 학습</h2>
+          <h2>샘플 학습</h2>
           <form id="importSamplesForm">
             <div class="admin-toolbar-row">
               <input id="samplesFile" class="admin-file-input" type="file" multiple accept="*/*">
@@ -125,13 +279,10 @@
             <nav id="samplesPageNav" class="admin-samples-page-nav" aria-label="샘플 목록 페이지"></nav>
           </div>
         </div>
-      </div>
-
-      <div id="panelStyle" class="admin-panel" hidden>
-        <div class="admin-card">
+        <div class="admin-card" id="styleGuideCard" style="margin-top:16px">
           <h2>스타일 가이드</h2>
           <div class="admin-field">
-            <textarea id="styleGuideEditor" class="admin-textarea" rows="14" placeholder="① 스타일 학습에서 분석하면 여기에 채워집니다."></textarea>
+            <textarea id="styleGuideEditor" class="admin-textarea" rows="14" placeholder="샘플 학습에서 분석하면 여기에 채워집니다."></textarea>
           </div>
           <div class="admin-actions admin-actions-end">
             <button id="saveStyleBtn" class="admin-btn" type="button" disabled>저장</button>
@@ -312,40 +463,7 @@
       </div>
 
       <div id="panelReview" class="admin-panel" hidden>
-        <div class="admin-card admin-write-card">
-          <div class="admin-write-card-head">
-            <h2>일괄 작성</h2>
-            <p id="usageText" class="admin-write-usage">이번 달 작성 횟수 확인 중…</p>
-          </div>
-          <div class="admin-write-segments" id="writeSectionChoices" role="radiogroup" aria-label="작성 영역">
-            <label class="admin-write-seg">
-              <input type="radio" name="writeSection" value="전체" checked>
-              <span class="admin-write-seg-label">전체</span>
-            </label>
-            <label class="admin-write-seg">
-              <input type="radio" name="writeSection" value="행발">
-              <span class="admin-write-seg-label">행발</span>
-            </label>
-            <label class="admin-write-seg">
-              <input type="radio" name="writeSection" value="세특">
-              <span class="admin-write-seg-label">세특</span>
-            </label>
-            <label class="admin-write-seg">
-              <input type="radio" name="writeSection" value="자율">
-              <span class="admin-write-seg-label">자율</span>
-            </label>
-            <label class="admin-write-seg">
-              <input type="radio" name="writeSection" value="동아리">
-              <span class="admin-write-seg-label">동아리</span>
-            </label>
-            <label class="admin-write-seg">
-              <input type="radio" name="writeSection" value="진로">
-              <span class="admin-write-seg-label">진로</span>
-            </label>
-          </div>
-          <button id="runBatchBtn" class="admin-btn admin-write-cta" type="button">작성 시작</button>
-        </div>
-        <div class="admin-card" style="margin-top:16px">
+        <div class="admin-card">
           <h2>검토 목록</h2>
           <div id="reviewBulkActions" class="admin-samples-toolbar" hidden>
             <div class="admin-samples-toolbar-left">
@@ -400,6 +518,52 @@
               <button class="admin-btn secondary admin-btn-sm" type="button" data-detail-nav="1">다음 ›</button>
             </div>
           </div>
+        </div>
+      </div>
+
+      <div id="panelInspect" class="admin-panel" hidden>
+        <div class="admin-page-head">
+          <h2 class="admin-page-title">검사기</h2>
+        </div>
+        <div class="admin-write-grid">
+          <form id="inspectForm" class="admin-card" autocomplete="off">
+            <div class="admin-field-row">
+              <div class="admin-field">
+                <label for="inspectSection">종류</label>
+                <select id="inspectSection" class="admin-select">
+                  <option value="세특">세특</option>
+                  <option value="행발">행발</option>
+                  <option value="자율">자율</option>
+                  <option value="동아리">동아리</option>
+                  <option value="봉사">봉사</option>
+                  <option value="진로">진로</option>
+                </select>
+              </div>
+              <div class="admin-field">
+                <label for="inspectName">학생 이름 <span class="admin-muted">(실명 노출 검사)</span></label>
+                <input id="inspectName" placeholder="선택">
+              </div>
+            </div>
+            <div class="admin-field">
+              <label for="inspectText">검사할 문장</label>
+              <textarea id="inspectText" class="admin-textarea" rows="14" placeholder="NEIS에 넣을 문장을 붙여 넣으세요"></textarea>
+            </div>
+            <button class="admin-btn admin-write-cta" type="submit">검사하기</button>
+          </form>
+          <section class="admin-card admin-result-card" aria-live="polite">
+            <div class="admin-result-head"><h3>검사 결과</h3></div>
+            <p id="inspectEmpty" class="admin-muted admin-result-empty">아직 검사한 문장이 없습니다.</p>
+            <div id="inspectOutput" hidden>
+              <div class="admin-byte-meter">
+                <div class="admin-byte-bar"><span class="admin-byte-fill"></span><span class="admin-byte-target"></span></div>
+                <div class="admin-byte-label" id="inspectByteLabel"></div>
+              </div>
+              <ul id="inspectIssues" class="admin-issue-list"></ul>
+            </div>
+            <div class="admin-writing-tips" id="inspectTips"></div>
+          </section>
+        </div>
+      </div>
         </div>
       </div>
     </section>
@@ -506,6 +670,6 @@
   </div>
   <div id="toast" class="toast"></div>
   <script src="/admin-static/js/theme.js?v=20260703"></script>
-  <script src="/admin-static/js/admin.js?v=20261207g"></script>
+  <script src="/admin-static/js/admin.js?v=20261207h"></script>
 </body>
 </html>

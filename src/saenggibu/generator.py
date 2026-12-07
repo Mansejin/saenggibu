@@ -9,7 +9,7 @@ from typing import Any, Callable
 from .config import OUTPUTS_DIR, ensure_data_dirs
 from .curriculum import find_relevant_standards, format_curriculum_context
 from .api_errors import friendly_api_error
-from .auto_review import volume_instruction, write_and_review
+from .auto_review import WriteOptions, write_and_review
 from .subject_info import format_setuk_prompt_context
 from .storage_policy import store_generated_on_server
 from .models import StudentInput
@@ -56,7 +56,7 @@ def _student_names(student: StudentInput) -> list[str]:
     return [student.name] if student.name.strip() else []
 
 
-def _generate_haengbal(student: StudentInput, style_guide: str) -> str:
+def _generate_haengbal(student: StudentInput, style_guide: str, options: WriteOptions | None = None) -> str:
     keywords = student.notes.get("keywords") or []
     notes = student.notes.get("행발") or student.notes.get("행발_notes") or ""
     user = (
@@ -67,13 +67,13 @@ def _generate_haengbal(student: StudentInput, style_guide: str) -> str:
         f"- 행발 메모: {notes}\n"
         f"- 핵심 키워드: {', '.join(keywords) if keywords else '없음'}\n\n"
         "위 정보를 바탕으로 **행동특성 및 종합의견** 한 편을 작성하세요.\n"
-        f"{volume_instruction('행발')}"
     )
     return write_and_review(
         section_key="행발",
         system=_system_prompt(),
         user=user,
         student_names=_student_names(student),
+        options=options,
     )
 
 
@@ -82,6 +82,7 @@ def _generate_setuk(
     subject: str,
     info: dict[str, Any],
     style_guide: str,
+    options: WriteOptions | None = None,
 ) -> str:
     context = format_setuk_prompt_context(subject, info)
     standards = find_relevant_standards(subject, info, limit=3)
@@ -95,13 +96,13 @@ def _generate_setuk(
         f"{curriculum_section}\n"
         f"위 정보를 바탕으로 **{subject} 세부능력 및 특기사항**을 작성하세요. "
         "비어 있는 항목(진로·수행평가 형식·주제)은 언급하지 마세요.\n"
-        f"{volume_instruction(f'세특:{subject}')}"
     )
     return write_and_review(
         section_key=f"세특:{subject}",
         system=_system_prompt(),
         user=user,
         student_names=_student_names(student),
+        options=options,
     )
 
 
@@ -110,6 +111,7 @@ def _generate_changche(
     subsection: str,
     notes: str,
     style_guide: str,
+    options: WriteOptions | None = None,
 ) -> str:
     user = (
         f"## 스타일 가이드\n{style_guide}\n\n"
@@ -118,13 +120,13 @@ def _generate_changche(
         f"- 창체 영역: {subsection}\n"
         f"- 활동 메모: {notes or '없음'}\n\n"
         f"위 정보를 바탕으로 **창의적 체험활동({subsection})** 기록을 작성하세요.\n"
-        f"{volume_instruction(f'창체:{subsection}')}"
     )
     return write_and_review(
         section_key=f"창체:{subsection}",
         system=_system_prompt(),
         user=user,
         student_names=_student_names(student),
+        options=options,
     )
 
 
@@ -133,6 +135,7 @@ def generate_for_student(
     *,
     sections: list[str] | None = None,
     progress: ProgressCallback | None = None,
+    options: WriteOptions | None = None,
 ) -> StudentInput:
     notify = progress or _default_progress
     check_generation_allowed()
@@ -152,7 +155,7 @@ def generate_for_student(
                 pass
             else:
                 notify("행발", f"{student.display_name} 작성 중...")
-                generated["행발"] = _generate_haengbal(student, style_guide)
+                generated["행발"] = _generate_haengbal(student, style_guide, options)
         elif section == "세특":
             if not student.subjects:
                 raise ValueError(f"{student.display_name}: 세특 작성에 필요한 과목 정보가 없습니다.")
@@ -167,7 +170,7 @@ def generate_for_student(
                 # 과목별 호출은 서로 독립이라 동시에 보낸다 (실제 동시 호출 수는 gemini_client가 제한).
                 with ThreadPoolExecutor(max_workers=len(pending)) as pool:
                     futures = [
-                        (subject, pool.submit(_generate_setuk, student, subject, info, style_guide))
+                        (subject, pool.submit(_generate_setuk, student, subject, info, style_guide, options))
                         for subject, info in pending
                     ]
                     errors: list[BaseException] = []
@@ -187,7 +190,7 @@ def generate_for_student(
                 pass
             else:
                 notify("창체", f"{student.display_name} · {section}")
-                generated["창체"][section] = _generate_changche(student, section, notes, style_guide)
+                generated["창체"][section] = _generate_changche(student, section, notes, style_guide, options)
 
         student.generated = generated
         student.status = "done" if student_sections_complete(student) else "partial"
@@ -252,3 +255,38 @@ def run_batch(
         "errors": errors,
         "results": results,
     }
+
+
+def generate_single(
+    section: str,
+    *,
+    notes: str = "",
+    subject: str = "",
+    info: dict[str, Any] | None = None,
+    options: WriteOptions | None = None,
+) -> tuple[str, str]:
+    """학생 등록 없이 한 편만 작성. (section_key, 본문)을 돌려준다."""
+    check_generation_allowed()
+    style_guide = _load_style_guide()
+    student = StudentInput(id="single", name="", grade=0, class_num=0, number=0)
+    if section == "행발":
+        if not notes.strip():
+            raise ValueError("행발 메모를 입력하세요.")
+        student.notes = {"행발": notes.strip()}
+        text = _generate_haengbal(student, style_guide, options)
+        key = "행발"
+    elif section == "세특":
+        subject = subject.strip()
+        if not subject:
+            raise ValueError("과목명을 입력하세요.")
+        text = _generate_setuk(student, subject, dict(info or {}), style_guide, options)
+        key = f"세특:{subject}"
+    elif section in ("자율", "동아리", "봉사", "진로"):
+        if not notes.strip():
+            raise ValueError(f"{section} 활동 메모를 입력하세요.")
+        text = _generate_changche(student, section, notes.strip(), style_guide, options)
+        key = f"창체:{section}"
+    else:
+        raise ValueError(f"지원하지 않는 영역입니다: {section}")
+    record_generation()
+    return key, text

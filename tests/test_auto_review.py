@@ -77,3 +77,13 @@ def test_can_be_disabled(monkeypatch: pytest.MonkeyPatch):
     with patch.object(ar, "generate_text", return_value="학원 수업도 들음.") as gen:
         ar.write_and_review(section_key="행발", system="s", user="u")
     assert gen.call_count == 1
+
+
+def test_target_bytes_sets_range_and_direction():
+    options = ar.WriteOptions.from_dict({"target_bytes": 60, "direction": "담백하게"})
+    limits = ar.effective_limits("행발", options)
+    assert limits["max"] == 60 and limits["min"] == 50
+    with patch.object(ar, "generate_text", return_value="수업에 성실하게 참여함. 꼼꼼함.") as gen:
+        ar.write_and_review(section_key="행발", system="s", user="u", options=options)
+    prompt = gen.call_args_list[0].kwargs["user"]
+    assert "담백하게" in prompt and "50~60byte" in prompt
