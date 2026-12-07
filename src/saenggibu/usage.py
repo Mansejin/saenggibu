@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 from datetime import datetime, timezone
 
 from .config import DATA_DIR, ensure_data_dirs
@@ -80,10 +81,14 @@ def check_generation_allowed() -> None:
         )
 
 
+_record_lock = threading.Lock()
+
+
 def record_generation(count: int = 1) -> dict:
-    data = load_usage()
-    data["generations"] = _safe_generations(data.get("generations", 0)) + count
     from .secure_io import save_secure_json
 
-    save_secure_json(USAGE_PATH, data)
+    with _record_lock:
+        data = load_usage()
+        data["generations"] = _safe_generations(data.get("generations", 0)) + count
+        save_secure_json(USAGE_PATH, data)
     return usage_summary()
