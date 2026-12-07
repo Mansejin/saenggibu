@@ -2822,3 +2822,24 @@ html[data-theme="dark"] .admin-issue-list li.is-ok {
     white-space: nowrap;
   }
 }
+
+/* 더 보기: 접혀 있어도 고른 칩은 보인다 */
+.admin-trait-row:not(.is-open) .admin-trait-chip.is-extra:not(.is-on) {
+  display: none;
+}
+
+.admin-trait-more {
+  border: 1px dashed var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.admin-trait-more:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}

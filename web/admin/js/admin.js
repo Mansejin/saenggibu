@@ -3230,12 +3230,43 @@
   });
 
   // ───── 작성 화면 (개별 / 일괄) ─────
+  // chips·growth는 처음부터 보이고, more·moreGrowth는 "더 보기"를 눌러야 보인다.
   const TRAIT_GROUPS = [
-    { name: "학교생활", chips: ["성실함", "책임감 있음", "규칙을 잘 지킴", "맡은 역할에 충실함"], growth: ["지각이 잦음"] },
-    { name: "교우관계", chips: ["배려심 있음", "친구를 잘 도움", "협력을 잘함", "갈등을 잘 중재함"], growth: ["교우관계 개선 필요"] },
-    { name: "인성", chips: ["예의 바름", "정직함", "공감 능력이 높음", "봉사 정신이 있음"], growth: ["감정 조절 연습 중"] },
-    { name: "교과학습", chips: ["수업 태도 우수", "질문이 많음", "탐구심이 강함", "꾸준히 복습함"], growth: ["집중력 향상 필요"] },
-    { name: "개별특성", chips: ["리더십 있음", "창의적임", "꼼꼼함", "긍정적임"], growth: ["자신감 향상 필요"] },
+    {
+      name: "학교생활",
+      chips: ["성실함", "책임감 있음", "규칙을 잘 지킴", "맡은 역할에 충실함"],
+      growth: ["지각이 잦음"],
+      more: ["학급 일에 적극적임", "솔선수범함", "시간 약속을 잘 지킴", "주변 정리를 잘함", "학급 회의에 적극 참여함", "1인 1역을 꾸준히 수행함", "공공 물품을 아껴 씀", "학교 행사에 적극 참여함"],
+      moreGrowth: ["준비물 챙기기 연습 중", "규칙 준수 노력 중", "결석이 잦음"],
+    },
+    {
+      name: "교우관계",
+      chips: ["배려심 있음", "친구를 잘 도움", "협력을 잘함", "갈등을 잘 중재함"],
+      growth: ["교우관계 개선 필요"],
+      more: ["친구들에게 신망이 두터움", "소외된 친구를 챙김", "경청을 잘함", "다른 의견을 존중함", "분위기를 밝게 만듦", "모둠 활동을 이끎", "친구의 고민을 잘 들어줌", "두루 원만하게 지냄"],
+      moreGrowth: ["또래와 어울리기 연습 중", "의견 조율 연습 중", "소극적인 편임"],
+    },
+    {
+      name: "인성",
+      chips: ["예의 바름", "정직함", "공감 능력이 높음", "봉사 정신이 있음"],
+      growth: ["감정 조절 연습 중"],
+      more: ["겸손함", "감사할 줄 앎", "약속을 잘 지킴", "인내심이 있음", "어른을 공경함", "생명을 존중함", "잘못을 솔직히 인정함", "공정하게 행동함"],
+      moreGrowth: ["말투 개선 노력 중", "충동 조절 연습 중", "타인 배려 연습 중"],
+    },
+    {
+      name: "교과학습",
+      chips: ["수업 태도 우수", "질문이 많음", "탐구심이 강함", "꾸준히 복습함"],
+      growth: ["집중력 향상 필요"],
+      more: ["필기를 꼼꼼히 함", "발표에 적극적임", "자기주도 학습 능력이 있음", "논리적으로 설명함", "과제를 성실히 제출함", "배운 내용을 생활에 적용함", "독서를 즐김", "어려운 문제도 끝까지 해결함"],
+      moreGrowth: ["과제 제출 노력 중", "수업 참여 확대 필요", "기초 학력 보완 중"],
+    },
+    {
+      name: "개별특성",
+      chips: ["리더십 있음", "창의적임", "꼼꼼함", "긍정적임"],
+      growth: ["자신감 향상 필요"],
+      more: ["도전 정신이 있음", "호기심이 많음", "끈기가 있음", "계획적임", "유머 감각이 있음", "예술적 감각이 뛰어남", "운동을 즐김", "진로 목표가 뚜렷함"],
+      moreGrowth: ["자기 표현 연습 중", "계획 실천 노력 중", "새로운 일에 망설임"],
+    },
   ];
   const CHANGCHE_SECTIONS = ["자율", "동아리", "봉사", "진로"];
   let volumeLimits = null;
@@ -3286,18 +3317,30 @@
     setupRange(document.getElementById("singleTarget"), document.getElementById("singleTargetValue"), section);
   }
 
+  const expandedTraitGroups = new Set();
+
+  function traitChip(chip, { growth = false, extra = false } = {}) {
+    const classes = ["admin-trait-chip"];
+    if (growth) classes.push("is-growth");
+    if (extra) classes.push("is-extra");
+    return `<button type="button" class="${classes.join(" ")}" data-trait="${escapeAttr(chip)}">${escapeHtml(chip)}</button>`;
+  }
+
   function renderTraitChips() {
     const box = document.getElementById("traitGroups");
     if (!box) return;
-    box.innerHTML = TRAIT_GROUPS.map(
-      (group) => `<div class="admin-trait-row">
+    box.innerHTML = TRAIT_GROUPS.map((group) => {
+      const open = expandedTraitGroups.has(group.name);
+      return `<div class="admin-trait-row${open ? " is-open" : ""}" data-group="${escapeAttr(group.name)}">
         <span class="admin-trait-name">${escapeHtml(group.name)}</span>
         <div class="admin-trait-chips">${[
-          ...group.chips.map((chip) => `<button type="button" class="admin-trait-chip" data-trait="${escapeAttr(chip)}">${escapeHtml(chip)}</button>`),
-          ...group.growth.map((chip) => `<button type="button" class="admin-trait-chip is-growth" data-trait="${escapeAttr(chip)}">${escapeHtml(chip)}</button>`),
-        ].join("")}</div>
-      </div>`
-    ).join("");
+          ...group.chips.map((chip) => traitChip(chip)),
+          ...group.more.map((chip) => traitChip(chip, { extra: true })),
+          ...group.growth.map((chip) => traitChip(chip, { growth: true })),
+          ...group.moreGrowth.map((chip) => traitChip(chip, { growth: true, extra: true })),
+        ].join("")}<button type="button" class="admin-trait-more" aria-expanded="${open}">${open ? "접기" : "더 보기"}</button></div>
+      </div>`;
+    }).join("");
     syncTraitChips();
   }
 
@@ -3558,6 +3601,14 @@
   });
   document.getElementById("singleSectionChips")?.addEventListener("change", updateSingleSectionUi);
   document.getElementById("traitGroups")?.addEventListener("click", (event) => {
+    const more = event.target.closest(".admin-trait-more");
+    if (more) {
+      const name = more.closest(".admin-trait-row")?.dataset.group;
+      if (expandedTraitGroups.has(name)) expandedTraitGroups.delete(name);
+      else expandedTraitGroups.add(name);
+      renderTraitChips();
+      return;
+    }
     const chip = event.target.closest(".admin-trait-chip");
     if (chip) toggleTrait(chip.dataset.trait);
   });
