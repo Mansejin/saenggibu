@@ -78,13 +78,18 @@ def test_http_error_keeps_status_for_retry_classification():
     assert _classify_error(bg.GatewayError(503, "busy")) is _ErrorKind.TRANSIENT
 
 
-def test_credit_remaining_reads_total():
+def test_credit_status_excludes_spent_grant():
     class _Resp:
         status_code = 200
 
         @staticmethod
         def json():
-            return {"total": {"quota": 61800.0, "used": 12328.71, "remaining": 49471.29}}
+            return {
+                "monthly_allocated": {"quota": 50000.0, "used": 528.71, "remaining": 49471.29, "renewal_date": "2027-01-01T00:00:00+09:00"},
+                "purchased": {"quota": 0, "used": 0, "remaining": 0},
+                "org_granted": {"quota": 11800.0, "used": 11800.0, "remaining": 0.0},
+                "total": {"quota": 61800.0, "used": 12328.71, "remaining": 49471.29},
+            }
 
     class _Client:
         @staticmethod
@@ -93,9 +98,12 @@ def test_credit_remaining_reads_total():
             return _Resp()
 
     with patch.object(bg, "_http", return_value=_Client()):
-        assert bg.credit_remaining() == 49471.29
+        status = bg.credit_status()
+    assert status["remaining"] == 49471.29
+    assert status["quota"] == 50000.0
+    assert status["renewal_date"].startswith("2027-01-01")
 
 
-def test_credit_remaining_none_without_key(monkeypatch: pytest.MonkeyPatch):
+def test_credit_status_none_without_key(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.delenv("BAZE_API_KEY")
-    assert bg.credit_remaining() is None
+    assert bg.credit_status() is None

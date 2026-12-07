@@ -1082,6 +1082,8 @@
   function showGate() {
     gate.hidden = false;
     app.hidden = true;
+    const gauge = document.getElementById("creditGauge");
+    if (gauge) gauge.hidden = true;
     const footer = document.getElementById("adminFooter");
     if (footer) footer.hidden = true;
   }
@@ -1641,16 +1643,33 @@
 
   function formatUsage(usage) {
     if (!usage) return "";
-    const credits =
-      typeof usage.credits_remaining === "number"
-        ? ` · 크레딧 ${Math.floor(usage.credits_remaining).toLocaleString("ko-KR")} 남음`
-        : "";
     if (usage.unlimited) {
-      return `이번 달 ${usage.generations_used}건 작성${credits}`;
+      return `이번 달 ${usage.generations_used}건 작성`;
     }
     const left = usage.generations_remaining ?? 0;
     const limit = usage.generations_limit ?? 0;
-    return `무료 플랜 · 이번 달 ${left}/${limit}건 남음${credits}`;
+    return `무료 플랜 · 이번 달 ${left}/${limit}건 남음`;
+  }
+
+  function renderCreditGauge(credits) {
+    const el = document.getElementById("creditGauge");
+    if (!el) return;
+    if (!credits || !(credits.quota > 0)) {
+      el.hidden = true;
+      return;
+    }
+    const remaining = Math.max(0, credits.remaining);
+    const percent = Math.min(100, Math.round((remaining / credits.quota) * 100));
+    el.hidden = false;
+    el.dataset.level = percent < 10 ? "low" : percent < 30 ? "mid" : "ok";
+    el.querySelector(".admin-credit-percent").textContent = `${percent}%`;
+    el.querySelector(".admin-credit-fill").style.width = `${percent}%`;
+    el.querySelector(".admin-credit-bar").setAttribute("aria-valuenow", String(percent));
+    const fmt = (n) => Math.floor(n).toLocaleString("ko-KR");
+    el.querySelector(".admin-credit-amount").textContent = `${fmt(remaining)} / ${fmt(credits.quota)}`;
+    const renew = credits.renewal_date ? new Date(credits.renewal_date) : null;
+    el.querySelector(".admin-credit-renew").textContent =
+      renew && !Number.isNaN(renew.getTime()) ? `${renew.getMonth() + 1}월 ${renew.getDate()}일 충전` : "";
   }
 
   async function loadUsage() {
@@ -1660,6 +1679,7 @@
       const line = formatUsage(usage);
       usageLine = line || "";
       if (text) text.textContent = line || text.textContent;
+      renderCreditGauge(usage?.credits);
       updatePrivacyHint();
       return usage;
     } catch {

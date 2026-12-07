@@ -169,14 +169,24 @@ def list_models() -> list[str]:
     return sorted(str(item.get("id") if isinstance(item, dict) else item) for item in (items or []))
 
 
-def credit_remaining() -> float | None:
-    """남은 크레딧 (월 배정 + 구매 + 조직 지급 합계). 키가 없거나 조회에 실패하면 None."""
+def credit_status() -> dict | None:
+    """남은 크레딧과 게이지 기준. 키가 없거나 조회에 실패하면 None.
+
+    quota는 다 쓴 조직 지급분을 빼고 '남음 + 월 배정·구매분 사용량'으로 잡는다.
+    """
     try:
         response = _http().get(f"{get_base_url()}/credits", headers=_headers(get_api_key()), timeout=5.0)
         if response.status_code >= 400:
             return None
-        total = (response.json() or {}).get("total") or {}
-        remaining = total.get("remaining")
-        return float(remaining) if remaining is not None else None
+        body = response.json() or {}
+        remaining = float((body.get("total") or {}).get("remaining"))
+        monthly = body.get("monthly_allocated") or {}
+        purchased = body.get("purchased") or {}
+        used = float(monthly.get("used") or 0) + float(purchased.get("used") or 0)
+        return {
+            "remaining": remaining,
+            "quota": remaining + used,
+            "renewal_date": str(monthly.get("renewal_date") or ""),
+        }
     except Exception:
         return None

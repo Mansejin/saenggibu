@@ -2204,3 +2204,81 @@ body.admin-guide-open {
 .admin-inspect-issues li.inspect-issue-jump:hover {
   opacity: 0.88;
 }
+
+/* BAZE 크레딧 게이지: 넓은 화면은 오른쪽 위에 고정, 좁은 화면은 헤더 아래 한 줄 */
+.admin-credit {
+  width: 100%;
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  background: var(--card);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.admin-credit[hidden] {
+  display: none;
+}
+
+@media (min-width: 1320px) {
+  .admin-credit {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    width: 220px;
+    margin: 0;
+    z-index: 20;
+  }
+}
+
+.admin-credit-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+
+.admin-credit-label {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.admin-credit-percent {
+  font-weight: 700;
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-credit-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.admin-credit-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: var(--blue);
+  transition: width 0.4s ease;
+}
+
+.admin-credit-amount {
+  margin-top: 8px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-credit-renew {
+  margin-top: 2px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+.admin-credit[data-level="mid"] .admin-credit-fill { background: var(--orange); }
+.admin-credit[data-level="mid"] .admin-credit-percent { color: var(--orange); }
+.admin-credit[data-level="low"] .admin-credit-fill { background: #f04452; }
+.admin-credit[data-level="low"] .admin-credit-percent { color: #f04452; }

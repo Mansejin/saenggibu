@@ -31,7 +31,7 @@ from src.saenggibu.sample_store import (
 )
 from src.saenggibu.student_parser import parse_and_save, parse_file_to_student, parse_text_to_student
 from src.saenggibu.upload_formats import SAMPLE_EXTENSIONS, STUDENT_EXTENSIONS, check_upload_extension
-from src.saenggibu.baze_gateway import credit_remaining
+from src.saenggibu.baze_gateway import credit_status
 from src.saenggibu.usage import usage_summary
 from src.saenggibu.write_sections import normalize_write_sections
 from src.saenggibu.student_store import (
@@ -245,7 +245,7 @@ def auth_me(session: AdminSession = Depends(require_admin)) -> dict[str, Any]:
 
 @router.get("/usage")
 def api_usage(_: AdminSession = Depends(require_admin)) -> dict[str, Any]:
-    return {**usage_summary(), "credits_remaining": credit_remaining()}
+    return {**usage_summary(), "credits": credit_status()}
 
 
 @router.get("/curriculum/standards")
