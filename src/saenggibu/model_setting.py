@@ -9,8 +9,8 @@ from . import datastore
 from .config import DATA_DIR
 
 MODEL_CHOICES: dict[str, str] = {
-    "gemini-4-argon": "Gemini 4 Argon",
     "claude-sonnet-5-5": "Claude Sonnet 5.5",
+    "gemini-4-argon": "Gemini 4 Argon",
 }
 SETTING_PATH = DATA_DIR / "settings" / "model.json"
 _CACHE_SEC = 30.0

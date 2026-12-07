@@ -18,6 +18,7 @@ PATTERNS_PATH = DATA_DIR / "patterns.json"
 PROMPT_PATH = ROOT / "prompts" / "saenggibu.md"
 
 CHANGCHE_SUBSECTIONS = ("자율", "동아리", "봉사", "진로")
+DEFAULT_MODEL = "claude-sonnet-5-5"
 
 
 def get_gemini_model_pro() -> str:
@@ -30,8 +31,8 @@ def get_gemini_model_pro() -> str:
     explicit = os.getenv("SGB_MODEL", "").strip() or os.getenv("GEMINI_MODEL_PRO", "").strip()
     if explicit:
         return explicit
-    legacy = os.getenv("GEMINI_MODEL", "gemini-3.1-pro-preview").strip()
-    return legacy or "gemini-3.1-pro-preview"
+    legacy = os.getenv("GEMINI_MODEL", "").strip()
+    return legacy or DEFAULT_MODEL
 
 
 def get_gemini_model() -> str:
