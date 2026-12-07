@@ -7,7 +7,7 @@
   <script>
     (function () {
       var s = localStorage.getItem("mansejin-theme");
-      var d = s === "dark" || (s !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+      var d = s === "dark";
       document.documentElement.setAttribute("data-theme", d ? "dark" : "light");
     })();
   </script>
