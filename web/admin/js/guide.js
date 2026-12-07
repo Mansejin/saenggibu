@@ -17,20 +17,37 @@
     });
   }
 
-  if ("IntersectionObserver" in window && sections.length) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target?.id) {
-          setActive(visible[0].target.id);
-        }
-      },
-      { rootMargin: "-20% 0px -65% 0px", threshold: [0, 0.25, 0.5, 1] }
-    );
-    sections.forEach(({ el }) => observer.observe(el));
+  // 스크롤 위치로 현재 섹션을 고른다. 목차를 눌러 이동하는 동안에는 누른 항목을 유지한다.
+  let lockedUntil = 0;
+  let ticking = false;
+
+  function currentSectionId() {
+    const line = window.innerHeight * 0.25;
+    let current = sections[0]?.el.id;
+    for (const { el } of sections) {
+      if (el.getBoundingClientRect().top <= line) current = el.id;
+      else break;
+    }
+    const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+    return atBottom ? sections[sections.length - 1].el.id : current;
   }
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (ticking || Date.now() < lockedUntil) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        if (Date.now() >= lockedUntil) setActive(currentSectionId());
+      });
+    },
+    { passive: true }
+  );
+
+  window.addEventListener("scrollend", () => {
+    lockedUntil = 0;
+  });
 
   links.forEach((link) => {
     link.addEventListener("click", (event) => {
@@ -38,8 +55,9 @@
       const target = document.getElementById(id);
       if (!target) return;
       event.preventDefault();
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
+      lockedUntil = Date.now() + 1200;
       setActive(id);
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
       history.replaceState(null, "", `#${id}`);
     });
   });
@@ -47,6 +65,8 @@
   const hash = window.location.hash.slice(1);
   if (hash && document.getElementById(hash)) {
     setActive(hash);
+  } else if (sections.length) {
+    setActive(currentSectionId());
   }
 })();
 
