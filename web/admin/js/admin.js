@@ -578,10 +578,10 @@
       return "요청이 너무 빠릅니다 (분당 호출 제한). 1~2분 후 다시 시도해 주세요.";
     }
     if (lowered.includes("resource_exhausted") || lowered.includes("resource has been exhausted")) {
-      return "Gemini API 일시 제한입니다. 대시보드 한도와 무관할 수 있습니다. 잠시 후 다시 시도해 주세요.";
+      return "AI 모델 일시 제한입니다. 잠시 후 다시 시도해 주세요.";
     }
     if (lowered.includes("quota") && (lowered.includes("월간") || lowered.includes("monthly"))) {
-      return "Gemini 월간·일일 한도에 도달했을 수 있습니다. AI Studio 사용량을 확인해 주세요.";
+      return "AI 사용 한도에 도달했을 수 있습니다. BAZE 사용량을 확인해 주세요.";
     }
     if (lowered.includes("이번 달 무료 작성 한도")) {
       return raw;

@@ -30,7 +30,11 @@ Vercel Hobby 함수는 요청당 최대 300초입니다. 일괄 작성은 학생
 
 ## 환경변수 (Production)
 
-`GEMINI_API_KEY`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, `SGB_DATA_KEY` (Secret) / `GEMINI_MODEL`, `GEMINI_MODEL_FAST`, `SGB_PLAN=admin`, `SGB_COOKIE_SECURE=1`, `SGB_ALLOWED_ORIGINS` / `KV_*` (Upstash 연동이 자동 설정)
+`BAZE_API_KEY`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, `SGB_DATA_KEY` (Secret) / `SGB_MODEL`, `SGB_PLAN=admin`, `SGB_COOKIE_SECURE=1`, `SGB_ALLOWED_ORIGINS` / `KV_*` (Upstash 연동이 자동 설정)
+
+AI 호출은 모두 BAZE API Gateway(`src/saenggibu/baze_gateway.py`)를 거칩니다. 모델은 `SGB_MODEL`에 BAZE 모델 ID로 넣습니다 (`gemini-*`는 Gemini 형식, `claude-*`는 Anthropic 형식, 나머지는 OpenAI 호환 형식으로 호출). 쓸 수 있는 모델 ID는 `python scripts/baze-models.py`로 확인합니다.
+
+도메인: `sgb.mansejin.com`, `saenggibu.mansejin.com` (둘 다 Cloudflare A `76.76.21.21`, 프록시 끔).
 
 변경: `vercel env add <이름> production --force` 후 재배포 (`vercel --prod` 또는 main push).
 

@@ -5,6 +5,9 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from src.saenggibu import gemini_client as gc
+from src.saenggibu.baze_gateway import GatewayResult
+
+GENERATE = "src.saenggibu.gemini_client.baze_gateway.generate"
 
 
 def test_classify_rate_limit():
@@ -20,20 +23,11 @@ def test_classify_fatal():
     assert gc._classify_error(ValueError("bad input")) is gc._ErrorKind.FATAL
 
 
-@patch("src.saenggibu.gemini_client._client")
+@patch(GENERATE)
 @patch("src.saenggibu.gemini_client._throttle")
-def test_generate_text_records_usage(mock_throttle: MagicMock, mock_client: MagicMock):
+def test_generate_text_records_usage(mock_throttle: MagicMock, mock_generate: MagicMock):
     gc.clear_usage_log()
-    api = mock_client.return_value
-    response = MagicMock()
-    response.text = "ok"
-    response.usage_metadata = MagicMock(
-        prompt_token_count=120,
-        candidates_token_count=45,
-        total_token_count=165,
-        thoughts_token_count=0,
-    )
-    api.models.generate_content.return_value = response
+    mock_generate.return_value = GatewayResult(text="ok", prompt_tokens=120, output_tokens=45, total_tokens=165)
 
     text = gc.generate_text(system="s", user="u", tier="pro")
     assert text == "ok"
@@ -44,93 +38,82 @@ def test_generate_text_records_usage(mock_throttle: MagicMock, mock_client: Magi
     assert summary["totals"]["total_tokens"] == 165
 
 
-@patch("src.saenggibu.gemini_client._client")
+@patch(GENERATE)
 @patch("src.saenggibu.gemini_client._throttle")
-def test_generate_text_default_uses_pro(mock_throttle: MagicMock, mock_client: MagicMock, monkeypatch: pytest.MonkeyPatch):
+def test_generate_text_default_model(mock_throttle: MagicMock, mock_generate: MagicMock, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.delenv("SGB_MODEL", raising=False)
+    monkeypatch.delenv("GEMINI_MODEL_PRO", raising=False)
     monkeypatch.setenv("GEMINI_MODEL", "pro-default")
-    api = mock_client.return_value
-    response = MagicMock()
-    response.text = "ok"
-    api.models.generate_content.return_value = response
+    mock_generate.return_value = GatewayResult(text="ok")
 
-    text = gc.generate_text(system="s", user="u")
-    assert text == "ok"
-    assert api.models.generate_content.call_args.kwargs["model"] == "pro-default"
+    assert gc.generate_text(system="s", user="u") == "ok"
+    assert mock_generate.call_args.kwargs["model"] == "pro-default"
 
 
-@patch("src.saenggibu.gemini_client._client")
+@patch(GENERATE)
 @patch("src.saenggibu.gemini_client._throttle")
-def test_generate_text_pro_tier(mock_throttle: MagicMock, mock_client: MagicMock, monkeypatch: pytest.MonkeyPatch):
+def test_sgb_model_wins(mock_throttle: MagicMock, mock_generate: MagicMock, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("SGB_MODEL", "gpt-6.1-sol")
     monkeypatch.setenv("GEMINI_MODEL_PRO", "pro-test")
-    api = mock_client.return_value
-    response = MagicMock()
-    response.text = "ok"
-    api.models.generate_content.return_value = response
+    mock_generate.return_value = GatewayResult(text="ok")
 
-    text = gc.generate_text(system="s", user="u", tier="pro")
-    assert text == "ok"
-    assert api.models.generate_content.call_args.kwargs["model"] == "pro-test"
+    gc.generate_text(system="s", user="u", tier="pro")
+    assert mock_generate.call_args.kwargs["model"] == "gpt-6.1-sol"
 
 
-@patch("src.saenggibu.gemini_client._client")
+@patch(GENERATE)
 @patch("src.saenggibu.gemini_client._throttle")
-def test_refine_style_guide_uses_pro(mock_throttle: MagicMock, mock_client: MagicMock, monkeypatch: pytest.MonkeyPatch):
+def test_refine_style_guide(mock_throttle: MagicMock, mock_generate: MagicMock, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.delenv("SGB_MODEL", raising=False)
     monkeypatch.setenv("GEMINI_MODEL_PRO", "pro-style")
-    api = mock_client.return_value
-    response = MagicMock()
-    response.text = "guide"
-    api.models.generate_content.return_value = response
+    mock_generate.return_value = GatewayResult(text="guide")
 
-    text = gc.refine_style_guide({}, "draft")
-    assert text == "guide"
-    assert api.models.generate_content.call_args.kwargs["model"] == "pro-style"
+    assert gc.refine_style_guide({}, "draft") == "guide"
+    assert mock_generate.call_args.kwargs["model"] == "pro-style"
 
 
-@patch("src.saenggibu.gemini_client._client")
+@patch(GENERATE)
 @patch("src.saenggibu.gemini_client._throttle")
-def test_no_retry_on_rate_limit(mock_throttle: MagicMock, mock_client: MagicMock, monkeypatch: pytest.MonkeyPatch):
+def test_empty_response_fails(mock_throttle: MagicMock, mock_generate: MagicMock):
+    mock_generate.return_value = GatewayResult(text="")
+    with pytest.raises(RuntimeError):
+        gc.generate_text(system="s", user="u")
+
+
+@patch(GENERATE)
+@patch("src.saenggibu.gemini_client._throttle")
+def test_no_retry_on_rate_limit(mock_throttle: MagicMock, mock_generate: MagicMock, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("GEMINI_MAX_RETRIES", "2")
-    api = mock_client.return_value
-    api.models.generate_content.side_effect = RuntimeError("429 RESOURCE_EXHAUSTED rate limit")
+    mock_generate.side_effect = RuntimeError("429 RESOURCE_EXHAUSTED rate limit")
 
     with pytest.raises(RuntimeError, match="분당|일시"):
         gc.generate_text(system="s", user="u")
+    assert mock_generate.call_count == 1
 
-    assert api.models.generate_content.call_count == 1
 
-
-@patch("src.saenggibu.gemini_client._client")
+@patch(GENERATE)
 @patch("src.saenggibu.gemini_client._throttle")
 @patch("src.saenggibu.gemini_client.time.sleep")
 def test_retry_only_transient_when_configured(
     mock_sleep: MagicMock,
     mock_throttle: MagicMock,
-    mock_client: MagicMock,
+    mock_generate: MagicMock,
     monkeypatch: pytest.MonkeyPatch,
 ):
     monkeypatch.setenv("GEMINI_MAX_RETRIES", "1")
-    api = mock_client.return_value
-    response = MagicMock()
-    response.text = "ok"
-    api.models.generate_content.side_effect = [
-        RuntimeError("503 UNAVAILABLE high demand"),
-        response,
-    ]
+    mock_generate.side_effect = [RuntimeError("503 UNAVAILABLE high demand"), GatewayResult(text="ok")]
 
-    text = gc.generate_text(system="s", user="u")
-    assert text == "ok"
-    assert api.models.generate_content.call_count == 2
+    assert gc.generate_text(system="s", user="u") == "ok"
+    assert mock_generate.call_count == 2
     mock_sleep.assert_called_once()
 
 
-@patch("src.saenggibu.gemini_client._client")
+@patch(GENERATE)
 @patch("src.saenggibu.gemini_client._throttle")
-def test_default_no_retry_on_transient(mock_throttle: MagicMock, mock_client: MagicMock, monkeypatch: pytest.MonkeyPatch):
+def test_default_no_retry_on_transient(mock_throttle: MagicMock, mock_generate: MagicMock, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.delenv("GEMINI_MAX_RETRIES", raising=False)
-    api = mock_client.return_value
-    api.models.generate_content.side_effect = RuntimeError("503 UNAVAILABLE")
+    mock_generate.side_effect = RuntimeError("503 UNAVAILABLE")
 
     with pytest.raises(RuntimeError):
         gc.generate_text(system="s", user="u")
-
-    assert api.models.generate_content.call_count == 1
+    assert mock_generate.call_count == 1

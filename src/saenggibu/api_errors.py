@@ -51,7 +51,7 @@ def friendly_api_error(exc: BaseException | str | Any) -> str:
         return f"이 모델 서버가 일시적으로 가득 찼습니다. 잠시 후 다시 시도하거나 다른 모델로 바꿔 보세요.{suffix}"
 
     if "prepayment" in lowered or "billing" in lowered and "deplet" in lowered:
-        return "Gemini 결제·선불 크레딧 상태를 확인해 주세요. (AI Studio → Billing)"
+        return "BAZE 크레딧·결제 상태를 확인해 주세요."
 
     if (
         "per minute" in lowered
@@ -62,25 +62,22 @@ def friendly_api_error(exc: BaseException | str | Any) -> str:
         or "too many requests" in lowered
         or "429" in lowered
     ):
-        suffix = f" 약 {retry_hint} 후" if retry_hint else " 1~2분"
-        return (
-            "요청이 너무 빠릅니다 (분당 호출 제한). "
-            f"AI Studio 한도는 남아 있어도 잠시 쉬었다가{suffix} 다시 시도해 주세요."
-        )
+        wait = f"약 {retry_hint} 후" if retry_hint else "1~2분 뒤"
+        return f"요청이 너무 빠릅니다 (분당 호출 제한). {wait} 다시 시도해 주세요."
 
     if "resource_exhausted" in lowered or "resource has been exhausted" in lowered:
         if "check quota" in lowered and not retry_hint:
             return (
-                "Gemini API가 일시적으로 요청을 거부했습니다. "
+                "AI 모델이 일시적으로 요청을 거부했습니다. "
                 "대시보드 한도와 무관한 속도·모델 용량 제한일 수 있습니다. 1~2분 후 다시 시도해 주세요."
             )
         suffix = f" ({retry_hint} 후)" if retry_hint else ""
-        return f"Gemini API 일시 제한{suffix}. 잠시 후 다시 시도해 주세요."
+        return f"AI 모델 일시 제한{suffix}. 잠시 후 다시 시도해 주세요."
 
     if "quota" in lowered and ("exceeded" in lowered or "exhausted" in lowered):
         return (
-            "Gemini 월간·일일 한도에 도달했을 수 있습니다. "
-            "AI Studio 사용량을 확인하거나, 잠시 후 다시 시도해 주세요."
+            "AI 사용 한도에 도달했을 수 있습니다. "
+            "BAZE 사용량을 확인하거나, 잠시 후 다시 시도해 주세요."
         )
 
     if "503" in lowered or "unavailable" in lowered:
@@ -91,8 +88,8 @@ def friendly_api_error(exc: BaseException | str | Any) -> str:
     if "deadline" in lowered or "timeout" in lowered or "timed out" in lowered:
         return "AI 응답 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요."
 
-    if "api key" in lowered or "apikey" in lowered or "gemini_api_key" in lowered:
-        return "Gemini API 키가 설정되지 않았거나 올바르지 않습니다."
+    if "baze 401" in lowered or "baze 403" in lowered or "baze_api_key" in lowered or "api key" in lowered:
+        return "BAZE API 키가 설정되지 않았거나 올바르지 않습니다."
 
     if "connection" in lowered or "connect" in lowered or "network" in lowered:
         return "네트워크 연결에 실패했습니다. 잠시 후 다시 시도하세요."

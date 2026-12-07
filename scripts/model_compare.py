@@ -2,7 +2,7 @@
 """로컬 모델 확인 — 생기부 작성은 Pro 고정.
 
   python3 scripts/model_compare.py plan
-  GEMINI_API_KEY=... python3 scripts/model_compare.py run --section 행발
+  BAZE_API_KEY=... python3 scripts/model_compare.py run --section 행발
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ def _load_fixture() -> StudentInput:
 
 
 def cmd_plan(_: argparse.Namespace) -> None:
-    print(f"Gemini 모델: {get_gemini_model_pro()}\n")
+    print(f"모델: {get_gemini_model_pro()}\n")
     for step in plan_write_section("행발"):
         print(f"  · {step.step}: {step.model}")
     print("\n샘플 분석:")

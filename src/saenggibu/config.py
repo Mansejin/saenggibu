@@ -20,19 +20,9 @@ PROMPT_PATH = ROOT / "prompts" / "saenggibu.md"
 CHANGCHE_SUBSECTIONS = ("자율", "동아리", "봉사", "진로")
 
 
-def get_gemini_api_key() -> str:
-    key = os.getenv("GEMINI_API_KEY", "").strip()
-    if not key:
-        raise RuntimeError(
-            "GEMINI_API_KEY가 .env에 설정되지 않았습니다. "
-            "https://aistudio.google.com/apikey 에서 발급 후 설정하세요."
-        )
-    return key
-
-
 def get_gemini_model_pro() -> str:
-    """생기부 작성·샘플 분석용 (3.1 Pro)."""
-    explicit = os.getenv("GEMINI_MODEL_PRO", "").strip()
+    """생기부 작성·샘플 분석 모델 (BAZE 게이트웨이 모델 ID). SGB_MODEL 우선."""
+    explicit = os.getenv("SGB_MODEL", "").strip() or os.getenv("GEMINI_MODEL_PRO", "").strip()
     if explicit:
         return explicit
     legacy = os.getenv("GEMINI_MODEL", "gemini-3.1-pro-preview").strip()
