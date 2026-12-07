@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import json
 from datetime import datetime, timezone
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Callable
 
 from .config import OUTPUTS_DIR, ensure_data_dirs
 from .curriculum import find_relevant_standards, format_curriculum_context
 from .api_errors import friendly_api_error
-from .gemini_client import generate_text
+from .auto_review import volume_instruction, write_and_review
 from .subject_info import format_setuk_prompt_context
 from .storage_policy import store_generated_on_server
 from .models import StudentInput
@@ -58,13 +59,14 @@ def _generate_haengbal(student: StudentInput, style_guide: str) -> str:
         f"- 성별: {student.gender or '미기재'}\n"
         f"- 행발 메모: {notes}\n"
         f"- 핵심 키워드: {', '.join(keywords) if keywords else '없음'}\n\n"
-        "위 정보를 바탕으로 **행동특성 및 종합의견** 한 편을 작성하세요."
+        "위 정보를 바탕으로 **행동특성 및 종합의견** 한 편을 작성하세요.\n"
+        f"{volume_instruction('행발')}"
     )
-    return generate_text(
+    return write_and_review(
+        section_key="행발",
         system=_system_prompt(),
         user=user,
         student_names=_student_names(student),
-        tier="pro",
     )
 
 
@@ -85,13 +87,14 @@ def _generate_setuk(
         f"{context}"
         f"{curriculum_section}\n"
         f"위 정보를 바탕으로 **{subject} 세부능력 및 특기사항**을 작성하세요. "
-        "비어 있는 항목(진로·수행평가 형식·주제)은 언급하지 마세요."
+        "비어 있는 항목(진로·수행평가 형식·주제)은 언급하지 마세요.\n"
+        f"{volume_instruction(f'세특:{subject}')}"
     )
-    return generate_text(
+    return write_and_review(
+        section_key=f"세특:{subject}",
         system=_system_prompt(),
         user=user,
         student_names=_student_names(student),
-        tier="pro",
     )
 
 
@@ -107,13 +110,14 @@ def _generate_changche(
         f"- 학년/반/번호: {student.grade}-{student.class_num}-{student.number}\n"
         f"- 창체 영역: {subsection}\n"
         f"- 활동 메모: {notes or '없음'}\n\n"
-        f"위 정보를 바탕으로 **창의적 체험활동({subsection})** 기록을 작성하세요."
+        f"위 정보를 바탕으로 **창의적 체험활동({subsection})** 기록을 작성하세요.\n"
+        f"{volume_instruction(f'창체:{subsection}')}"
     )
-    return generate_text(
+    return write_and_review(
+        section_key=f"창체:{subsection}",
         system=_system_prompt(),
         user=user,
         student_names=_student_names(student),
-        tier="pro",
     )
 
 
@@ -146,12 +150,27 @@ def generate_for_student(
             if not student.subjects:
                 raise ValueError(f"{student.display_name}: 세특 작성에 필요한 과목 정보가 없습니다.")
             generated.setdefault("세특", {})
-            for subject, info in student.subjects.items():
-                existing = str((generated.get("세특") or {}).get(subject) or "").strip()
-                if existing:
-                    continue
-                notify("세특", f"{student.display_name} · {subject}")
-                generated["세특"][subject] = _generate_setuk(student, subject, info, style_guide)
+            pending = [
+                (subject, info)
+                for subject, info in student.subjects.items()
+                if not str((generated.get("세특") or {}).get(subject) or "").strip()
+            ]
+            if pending:
+                notify("세특", f"{student.display_name} · {', '.join(subject for subject, _ in pending)}")
+                # 과목별 호출은 서로 독립이라 동시에 보낸다 (실제 동시 호출 수는 gemini_client가 제한).
+                with ThreadPoolExecutor(max_workers=len(pending)) as pool:
+                    futures = [
+                        (subject, pool.submit(_generate_setuk, student, subject, info, style_guide))
+                        for subject, info in pending
+                    ]
+                    errors: list[BaseException] = []
+                    for subject, future in futures:
+                        try:
+                            generated["세특"][subject] = future.result()
+                        except Exception as exc:  # 성공한 과목은 살리고 첫 오류를 올린다
+                            errors.append(exc)
+                if errors:
+                    raise errors[0]
         elif section in ("자율", "동아리", "봉사", "진로"):
             notes = str(student.changche.get(section) or "").strip()
             if not notes:

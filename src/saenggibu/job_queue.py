@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -175,6 +176,71 @@ def _get_student_for_run(student_id: str, draft_map: dict[str, dict[str, Any]]):
     return apply_run_draft(student, draft_map.get(student_id))
 
 
+
+def _job_concurrency() -> int:
+    raw = os.getenv("SGB_JOB_CONCURRENCY", "4").strip()
+    try:
+        return max(1, min(16, int(raw)))
+    except ValueError:
+        return 4
+
+
+def _next_wave(tasks: list[list[str]], cursor: int, size: int) -> list[list[str]]:
+    """cursor부터 연속된 작업 중 학생이 겹치지 않는 것만 묶는다 (같은 학생 기록을 동시에 저장하지 않도록)."""
+    wave: list[list[str]] = []
+    seen: set[str] = set()
+    for task in tasks[cursor : cursor + size]:
+        if task[0] in seen:
+            break
+        seen.add(task[0])
+        wave.append(task)
+    return wave
+
+
+def _interleave_by_student(tasks: list[list[str]]) -> list[list[str]]:
+    """학생별 n번째 작업끼리 모아 같은 학생이 연달아 오지 않게 한다."""
+    rank: dict[str, int] = {}
+    keyed = []
+    for index, task in enumerate(tasks):
+        n = rank.get(task[0], 0)
+        rank[task[0]] = n + 1
+        keyed.append((n, index, task))
+    return [task for _, _, task in sorted(keyed)]
+
+
+def _run_wave(job_id: str, runnable: list[tuple[Any, str]]) -> list[tuple[Any, Any]]:
+    """[(student, updated 또는 예외)] — 입력 순서 유지."""
+    if len(runnable) == 1:
+        student, section = runnable[0]
+        try:
+            updated = generate_for_student(
+                student,
+                sections=[section],
+                progress=lambda sec, message, s=student, sec_name=section: _update_job_progress(
+                    job_id, message, s.display_name, sec_name
+                ),
+            )
+        except Exception as exc:
+            return [(student, exc)]
+        return [(student, updated)]
+
+    def _quiet(_section: str, _message: str) -> None:
+        return None
+
+    with ThreadPoolExecutor(max_workers=len(runnable)) as pool:
+        futures = [
+            (student, pool.submit(generate_for_student, student, sections=[section], progress=_quiet))
+            for student, section in runnable
+        ]
+        results: list[tuple[Any, Any]] = []
+        for student, future in futures:
+            try:
+                results.append((student, future.result()))
+            except Exception as exc:
+                results.append((student, exc))
+        return results
+
+
 def _plan_tasks(job: RunJob) -> list[list[str]]:
     draft_map = draft_map_from_items(job.drafts)
     if job.student_id:
@@ -191,7 +257,9 @@ def _plan_tasks(job: RunJob) -> list[list[str]]:
         students = students_with_any_pending(students)
         if job.limit:
             students = students[: job.limit]
-        return [[s.id, section] for s in students for section in pending_sections_for_student(s)]
+        return _interleave_by_student(
+            [[s.id, section] for s in students for section in pending_sections_for_student(s)]
+        )
     students = students_needing_section(students, job.section)
     if job.limit:
         students = students[: job.limit]
@@ -281,41 +349,41 @@ def execute_run_job(job_id: str, lease_token: str | None = None) -> RunJob:
                 job.message = f"이어서 작성합니다... ({job.cursor}/{job.total})"
                 return save_job(job)
 
-            student_id, section = job.tasks[job.cursor]
-            student = _get_student_for_run(student_id, draft_map_from_items(job.drafts))
-            if not student:
+            wave = _next_wave(job.tasks, job.cursor, _job_concurrency())
+            draft_map = draft_map_from_items(job.drafts)
+            runnable: list[tuple[Any, str]] = []
+            for student_id, section in wave:
+                student = _get_student_for_run(student_id, draft_map)
+                if student:
+                    runnable.append((student, section))
+                    continue
                 if _is_single(job):
                     raise ValueError("학생을 찾을 수 없습니다.")
                 job.errors.append({"id": student_id, "name": student_id, "error": "학생을 찾을 수 없습니다."})
-                job.cursor += 1
-                job.processed = job.cursor
-                save_job(job)
-                continue
 
-            job.current_label = student.display_name
-            job.current_section = section
-            job.processed = job.cursor
-            job.message = f"{student.display_name} · {section} 작성 중..."
-            _set_lease(job, lease_token)
-            save_job(job)
-            try:
-                updated = generate_for_student(
-                    student,
-                    sections=[section],
-                    progress=lambda sec, message, s=student, sec_name=section: _update_job_progress(
-                        job_id, message, s.display_name, sec_name
-                    ),
-                )
-            except Exception as exc:
+            if runnable:
+                names = ", ".join(student.display_name for student, _ in runnable)
+                job.current_label = runnable[0][0].display_name
+                job.current_section = runnable[0][1]
+                job.processed = job.cursor
+                job.message = f"{names} · {runnable[0][1]} 작성 중..."
+                _set_lease(job, lease_token)
+                save_job(job)
+
+            for student, outcome in _run_wave(job_id, runnable):
+                if isinstance(outcome, BaseException):
+                    if _is_single(job):
+                        raise outcome
+                    job.errors.append(
+                        {"id": student.id, "name": student.display_name, "error": friendly_api_error(outcome)}
+                    )
+                    continue
+                _remember_draft(job, outcome)
+                job.results[outcome.id] = _batch_result_item(outcome)
                 if _is_single(job):
-                    raise
-                job.errors.append({"id": student.id, "name": student.display_name, "error": friendly_api_error(exc)})
-            else:
-                _remember_draft(job, updated)
-                job.results[updated.id] = _batch_result_item(updated)
-                if _is_single(job):
-                    job.last_student = updated.to_dict()
-            job.cursor += 1
+                    job.last_student = outcome.to_dict()
+
+            job.cursor += len(wave)
             job.processed = job.cursor
             save_job(job)
 

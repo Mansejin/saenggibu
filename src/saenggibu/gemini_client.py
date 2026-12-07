@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import os
+import threading
 import time
 from dataclasses import asdict, dataclass
 from enum import Enum
@@ -109,24 +110,39 @@ def _min_interval_sec() -> float:
 
 
 def _max_retries() -> int:
-    """Extra attempts after the first call. Default 0 — no automatic retries."""
-    raw = os.getenv("GEMINI_MAX_RETRIES", "0").strip()
+    """Extra attempts after the first call for rate-limit/transient errors."""
+    raw = os.getenv("GEMINI_MAX_RETRIES", "2").strip()
     try:
-        return max(0, min(2, int(raw)))
+        return max(0, min(3, int(raw)))
     except ValueError:
-        return 0
+        return 2
+
+
+def _max_concurrency() -> int:
+    raw = os.getenv("GEMINI_CONCURRENCY", "4").strip()
+    try:
+        return max(1, min(16, int(raw)))
+    except ValueError:
+        return 4
+
+
+_throttle_lock = threading.Lock()
+_concurrency = threading.BoundedSemaphore(_max_concurrency())
 
 
 def _throttle() -> None:
+    """Space out call starts across threads; the wait happens outside the lock."""
     global _last_call_at
     interval = _min_interval_sec()
     if interval <= 0:
         return
-    now = time.monotonic()
-    wait = interval - (now - _last_call_at)
+    with _throttle_lock:
+        now = time.monotonic()
+        start_at = max(now, _last_call_at + interval)
+        _last_call_at = start_at
+    wait = start_at - now
     if wait > 0:
         time.sleep(wait)
-    _last_call_at = time.monotonic()
 
 
 def _classify_error(exc: BaseException) -> _ErrorKind:
@@ -167,7 +183,7 @@ def _retry_sleep(exc: BaseException) -> float:
 
     reset = re.search(r"reset after ([0-9]+)s", text, re.I)
     if reset:
-        return min(60.0, max(8.0, float(reset.group(1))))
+        return min(30.0, max(8.0, float(reset.group(1))))
     return 8.0
 
 
@@ -195,16 +211,17 @@ def generate_text(
     max_attempts = 1 + _max_retries()
 
     for attempt in range(1, max_attempts + 1):
-        _throttle()
         try:
-            response = client.models.generate_content(
-                model=model,
-                contents=safe_user,
-                config=types.GenerateContentConfig(
-                    system_instruction=safe_system,
-                    temperature=temperature,
-                ),
-            )
+            with _concurrency:
+                _throttle()
+                response = client.models.generate_content(
+                    model=model,
+                    contents=safe_user,
+                    config=types.GenerateContentConfig(
+                        system_instruction=safe_system,
+                        temperature=temperature,
+                    ),
+                )
             text = (response.text or "").strip()
             if not text:
                 raise RuntimeError("Gemini가 빈 응답을 반환했습니다.")
@@ -222,12 +239,7 @@ def generate_text(
                 model,
                 exc,
             )
-            if attempt >= max_attempts:
-                break
-            if kind is _ErrorKind.RATE_LIMIT:
-                # 재시도는 RPM만 더 소모함 — 즉시 실패
-                break
-            if kind is not _ErrorKind.TRANSIENT:
+            if attempt >= max_attempts or kind is _ErrorKind.FATAL:
                 break
             time.sleep(_retry_sleep(exc))
 
