@@ -1857,7 +1857,7 @@
         (s) => s.status === "done" || s.status === "partial" || Object.keys(s.generated || {}).length
       );
       if (!reviewable.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="admin-muted">아직 작성된 생기부가 없습니다. 작성 메뉴의 반 전체에서 작성하세요.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="admin-muted">아직 작성된 생기부가 없습니다. 작성 메뉴의 일괄 작성에서 작성하세요.</td></tr>`;
         selectedReviewIds.clear();
         detailOrder.review = [];
         updateReviewSelectionUi(0);
@@ -2627,7 +2627,7 @@
     }
     if (target.dataset.action === "run-one") {
       const studentName = target.closest("tr")?.children[1]?.textContent?.trim() || "학생";
-      // 행의 작성 버튼은 반 전체 영역 선택과 관계없이 이 학생의 남은 항목을 모두 쓴다.
+      // 행의 작성 버튼은 일괄 작성 영역 선택과 관계없이 이 학생의 남은 항목을 모두 쓴다.
       const payload = { student_id: id, all_targets: true };
       const drafts = buildRunDraftsPayload();
       if (drafts.length) payload.drafts = drafts;
@@ -3229,7 +3229,7 @@
     }
   });
 
-  // ───── 작성 화면 (한 명 / 반 전체) ─────
+  // ───── 작성 화면 (개별 / 일괄) ─────
   const TRAIT_GROUPS = [
     { name: "학교생활", chips: ["성실함", "책임감 있음", "규칙을 잘 지킴", "맡은 역할에 충실함"], growth: ["지각이 잦음"] },
     { name: "교우관계", chips: ["배려심 있음", "친구를 잘 도움", "협력을 잘함", "갈등을 잘 중재함"], growth: ["교우관계 개선 필요"] },
