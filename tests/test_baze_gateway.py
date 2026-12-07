@@ -50,6 +50,7 @@ def test_claude_route_and_parse():
     assert url.endswith("/claude/v1/messages")
     assert headers["anthropic-version"] == bg.ANTHROPIC_VERSION
     assert payload["system"] == "sys"
+    assert "temperature" not in payload
     assert result.text == "본문"
     assert result.total_tokens == 10
 

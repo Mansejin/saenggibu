@@ -102,7 +102,7 @@ def generate(*, model: str, system: str, user: str, temperature: float) -> Gatew
                 "max_tokens": CLAUDE_MAX_TOKENS,
                 "system": system,
                 "messages": [{"role": "user", "content": user}],
-                "temperature": temperature,
+                # 최신 Claude 모델은 temperature 지정을 거부한다.
             },
         )
         return _parse_claude(data)
