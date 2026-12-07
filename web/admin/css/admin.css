@@ -2282,3 +2282,37 @@ body.admin-guide-open {
 .admin-credit[data-level="mid"] .admin-credit-percent { color: var(--orange); }
 .admin-credit[data-level="low"] .admin-credit-fill { background: #f04452; }
 .admin-credit[data-level="low"] .admin-credit-percent { color: #f04452; }
+
+html.has-session #adminGate {
+  display: none;
+}
+
+.admin-credit-model {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.admin-credit-model select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.admin-credit-model select:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.admin-credit-bar[hidden] {
+  display: none;
+}

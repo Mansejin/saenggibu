@@ -21,7 +21,12 @@ CHANGCHE_SUBSECTIONS = ("자율", "동아리", "봉사", "진로")
 
 
 def get_gemini_model_pro() -> str:
-    """생기부 작성·샘플 분석 모델 (BAZE 게이트웨이 모델 ID). SGB_MODEL 우선."""
+    """생기부 작성·샘플 분석 모델 (BAZE 게이트웨이 모델 ID). 관리 화면 선택 → SGB_MODEL 순."""
+    from .model_setting import get_selected_model
+
+    selected = get_selected_model()
+    if selected:
+        return selected
     explicit = os.getenv("SGB_MODEL", "").strip() or os.getenv("GEMINI_MODEL_PRO", "").strip()
     if explicit:
         return explicit

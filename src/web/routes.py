@@ -32,6 +32,8 @@ from src.saenggibu.sample_store import (
 from src.saenggibu.student_parser import parse_and_save, parse_file_to_student, parse_text_to_student
 from src.saenggibu.upload_formats import SAMPLE_EXTENSIONS, STUDENT_EXTENSIONS, check_upload_extension
 from src.saenggibu.baze_gateway import credit_status
+from src.saenggibu.config import get_gemini_model_pro
+from src.saenggibu.model_setting import MODEL_CHOICES, set_selected_model
 from src.saenggibu.usage import usage_summary
 from src.saenggibu.write_sections import normalize_write_sections
 from src.saenggibu.student_store import (
@@ -64,6 +66,10 @@ from src.web.auth import (
 
 router = APIRouter(prefix="/api")
 logger = logging.getLogger("sgb.web")
+
+
+class ModelSettingRequest(BaseModel):
+    model: str
 
 
 class LoginRequest(BaseModel):
@@ -246,6 +252,27 @@ def auth_me(session: AdminSession = Depends(require_admin)) -> dict[str, Any]:
 @router.get("/usage")
 def api_usage(_: AdminSession = Depends(require_admin)) -> dict[str, Any]:
     return {**usage_summary(), "credits": credit_status()}
+
+
+def _model_setting_payload() -> dict[str, Any]:
+    return {
+        "model": get_gemini_model_pro(),
+        "choices": [{"id": key, "label": label} for key, label in MODEL_CHOICES.items()],
+    }
+
+
+@router.get("/settings/model")
+def api_get_model_setting(_: AdminSession = Depends(require_admin)) -> dict[str, Any]:
+    return _model_setting_payload()
+
+
+@router.put("/settings/model")
+def api_put_model_setting(payload: ModelSettingRequest, _: AdminSession = Depends(require_admin)) -> dict[str, Any]:
+    try:
+        set_selected_model(payload.model.strip())
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return _model_setting_payload()
 
 
 @router.get("/curriculum/standards")

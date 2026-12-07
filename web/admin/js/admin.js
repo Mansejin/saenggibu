@@ -1080,6 +1080,7 @@
   }
 
   function showGate() {
+    document.documentElement.classList.remove("has-session");
     gate.hidden = false;
     app.hidden = true;
     const gauge = document.getElementById("creditGauge");
@@ -1651,13 +1652,50 @@
     return `무료 플랜 · 이번 달 ${left}/${limit}건 남음`;
   }
 
+  async function loadModelSetting() {
+    const select = document.getElementById("modelSelect");
+    if (!select) return;
+    try {
+      const data = await api("/api/settings/model");
+      select.innerHTML = (data.choices || [])
+        .map((c) => `<option value="${escapeAttr(c.id)}">${escapeHtml(c.label)}</option>`)
+        .join("");
+      if (!(data.choices || []).some((c) => c.id === data.model)) {
+        select.insertAdjacentHTML("afterbegin", `<option value="${escapeAttr(data.model)}">${escapeHtml(data.model)}</option>`);
+      }
+      select.value = data.model;
+      select.dataset.current = data.model;
+      document.getElementById("creditGauge").hidden = false;
+    } catch {
+      /* 모델 설정을 못 불러오면 선택만 비워 둔다 */
+    }
+  }
+
+  document.getElementById("modelSelect")?.addEventListener("change", async (event) => {
+    const select = event.target;
+    const previous = select.dataset.current || "";
+    select.disabled = true;
+    try {
+      const data = await api("/api/settings/model", { method: "PUT", body: { model: select.value } });
+      select.dataset.current = data.model;
+      const label = select.options[select.selectedIndex]?.textContent || data.model;
+      showToast(`작성 모델: ${label}`);
+    } catch (error) {
+      select.value = previous;
+      showToast(error.message || "모델을 바꾸지 못했습니다.");
+    } finally {
+      select.disabled = false;
+    }
+  });
+
   function renderCreditGauge(credits) {
     const el = document.getElementById("creditGauge");
     if (!el) return;
     if (!credits || !(credits.quota > 0)) {
-      el.hidden = true;
+      el.querySelector(".admin-credit-bar").hidden = true;
       return;
     }
+    el.querySelector(".admin-credit-bar").hidden = false;
     const remaining = Math.max(0, credits.remaining);
     const percent = Math.min(100, Math.round((remaining / credits.quota) * 100));
     el.hidden = false;
@@ -3131,6 +3169,7 @@
       loadReviewList(),
       loadStyleGuide(),
       loadUsage(),
+      loadModelSetting(),
     ]);
     const failed = results.filter((result) => result.status === "rejected");
     if (failed.length) {

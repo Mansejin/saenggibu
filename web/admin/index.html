@@ -9,13 +9,17 @@
       var s = localStorage.getItem("mansejin-theme");
       var d = s === "dark";
       document.documentElement.setAttribute("data-theme", d ? "dark" : "light");
+      // 로그인 상태면 세션 확인 동안 로그인 창을 숨긴다
+      if (localStorage.getItem("sgb_admin_token") || sessionStorage.getItem("sgb_admin_token")) {
+        document.documentElement.classList.add("has-session");
+      }
     })();
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>생기부 작성 · 관리자</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <link rel="stylesheet" href="/admin-static/css/style.css">
-  <link rel="stylesheet" href="/admin-static/css/admin.css?v=20261207e">
+  <link rel="stylesheet" href="/admin-static/css/admin.css?v=20261207f">
 </head>
 <body data-api-base="" data-assets-base="/admin-static">
   <div class="page admin-page">
@@ -46,6 +50,10 @@
       </div>
       <div class="admin-credit-amount"></div>
       <div class="admin-credit-renew"></div>
+      <label class="admin-credit-model">
+        <span class="admin-credit-label">작성 모델</span>
+        <select id="modelSelect" aria-label="작성 모델"></select>
+      </label>
     </aside>
 
     <section id="adminGate" class="admin-gate">
@@ -499,6 +507,6 @@
   </div>
   <div id="toast" class="toast"></div>
   <script src="/admin-static/js/theme.js?v=20260703"></script>
-  <script src="/admin-static/js/admin.js?v=20261207e"></script>
+  <script src="/admin-static/js/admin.js?v=20261207f"></script>
 </body>
 </html>
