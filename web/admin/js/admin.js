@@ -1857,7 +1857,7 @@
         (s) => s.status === "done" || s.status === "partial" || Object.keys(s.generated || {}).length
       );
       if (!reviewable.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="admin-muted">아직 작성된 생기부가 없습니다. 작성 메뉴의 일괄 작성에서 작성하세요.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="admin-muted">아직 작성된 생기부가 없습니다. 작성하기의 일괄 작성에서 작성하세요.</td></tr>`;
         selectedReviewIds.clear();
         detailOrder.review = [];
         updateReviewSelectionUi(0);
@@ -2092,7 +2092,7 @@
             generated: s.generated,
           }));
         if (!students.length) {
-          throw new Error("보낼 작성본이 없습니다. 작성 메뉴에서 먼저 작성하세요.");
+          throw new Error("보낼 작성본이 없습니다. 작성하기에서 먼저 작성하세요.");
         }
         response = await fetch(`${API_BASE}/api/students/export/xlsx`, {
           method: "POST",

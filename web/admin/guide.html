@@ -15,7 +15,7 @@
   <title>사용자 가이드 · 생기부 작성기</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <link rel="stylesheet" href="/admin-static/css/style.css">
-  <link rel="stylesheet" href="/admin-static/css/admin.css?v=20261207k">
+  <link rel="stylesheet" href="/admin-static/css/admin.css?v=20261207l">
   <link rel="stylesheet" href="/admin-static/css/guide.css?v=20260708q">
 </head>
 <body data-api-base="" data-assets-base="/admin-static" class="admin-guide-doc-page">
@@ -52,7 +52,7 @@
           <li><a href="#overview">화면 구성</a></li>
           <li><a href="#step1">내 스타일 — 샘플 학습</a></li>
           <li><a href="#step2">내 스타일 — 스타일 가이드</a></li>
-          <li><a href="#step3">학생</a></li>
+          <li><a href="#step3">학생 목록</a></li>
           <li class="guide-toc-sub"><a href="#excel-io">엑셀 내보내기·불러오기</a></li>
           <li><a href="#step4">작성·검토</a></li>
           <li><a href="#detail">상세 편집·검사</a></li>
@@ -145,14 +145,14 @@
 
         <section id="overview" class="guide-section">
           <h2>화면 구성</h2>
-          <p>로그인하면 왼쪽 메뉴에서 작성, 검토, 학생, 내 스타일, 검사기를 고릅니다.</p>
+          <p>로그인하면 왼쪽 메뉴에서 작성하기, 검토 목록, 학생 목록, 내 스타일, 검사기를 고릅니다.</p>
           <div class="guide-ui-demo" aria-hidden="true">
             <p class="guide-ui-demo-label">화면 예시 — 메뉴</p>
             <div class="guide-ui-demo-inner">
               <div class="guide-ui-demo-tabs">
-                <span class="guide-ui-demo-tab is-active">작성</span>
-                <span class="guide-ui-demo-tab">검토</span>
-                <span class="guide-ui-demo-tab">학생</span>
+                <span class="guide-ui-demo-tab is-active">작성하기</span>
+                <span class="guide-ui-demo-tab">검토 목록</span>
+                <span class="guide-ui-demo-tab">학생 목록</span>
                 <span class="guide-ui-demo-tab">내 스타일</span>
                 <span class="guide-ui-demo-tab">검사기</span>
               </div>
@@ -164,9 +164,9 @@
                 <tr><th>메뉴</th><th>역할</th></tr>
               </thead>
               <tbody>
-                <tr><td>작성</td><td>개별 작성: 메모만 넣고 바로 작성·복사 / 일괄 작성: 등록한 학생을 영역별로 한 번에 작성. 목표 분량·원하는 방향 지정</td></tr>
-                <tr><td>검토</td><td>작성본 확인·수정, 이전·다음 학생 이동, 작성본 엑셀</td></tr>
-                <tr><td>학생</td><td>작성 항목 선택, 학생·메모 등록, 엑셀 일괄 반영</td></tr>
+                <tr><td>작성하기</td><td>개별 작성: 메모만 넣고 바로 작성·복사 / 일괄 작성: 등록한 학생을 영역별로 한 번에 작성. 목표 분량·원하는 방향 지정</td></tr>
+                <tr><td>검토 목록</td><td>작성본 확인·수정, 이전·다음 학생 이동, 작성본 엑셀</td></tr>
+                <tr><td>학생 목록</td><td>작성 항목 선택, 학생·메모 등록, 엑셀 일괄 반영</td></tr>
                 <tr><td>내 스타일</td><td>과거 생기부 샘플 업로드·분석, 스타일 가이드 확인·수정</td></tr>
                 <tr><td>검사기</td><td>붙여 넣은 문장의 NEIS 용량·금지 항목·실명 검사</td></tr>
               </tbody>
@@ -223,7 +223,7 @@
         </section>
 
         <section id="step3" class="guide-section">
-          <h2>학생</h2>
+          <h2>학생 목록</h2>
           <p>작성할 항목을 선택한 뒤, 학생 기본 정보와 메모를 입력합니다.</p>
           <h3>작성할 항목</h3>
           <p>행발·세특·자율·동아리·진로 중 필요한 항목을 선택합니다. 선택한 항목에 해당하는 메모 입력란만 표시됩니다.</p>
@@ -334,7 +334,7 @@
 
         <section id="excel-io" class="guide-section">
           <h2>엑셀·TSV 내보내기 / 불러오기</h2>
-          <p>학생 화면 하단 <strong>등록된 학생</strong> 영역에서 여러 학생 정보를 파일로보내고, 수정·추가한 뒤 다시 일괄 불러올 수 있습니다.</p>
+          <p>학생 목록 화면 하단 <strong>등록된 학생</strong> 영역에서 여러 학생 정보를 파일로보내고, 수정·추가한 뒤 다시 일괄 불러올 수 있습니다.</p>
           <div class="guide-ui-demo" aria-hidden="true">
             <p class="guide-ui-demo-label">화면 예시 — 등록된 학생</p>
             <div class="guide-ui-demo-inner">
@@ -395,7 +395,7 @@
           <h2>작성·검토</h2>
           <p>등록된 학생에 대해 영역별로 작성 시작을 실행하고, 결과를 검토합니다.</p>
           <h3>일괄 작성</h3>
-          <p>작성할 영역(행발·세특·자율·동아리·진로)을 선택한 뒤 <strong>작성 시작</strong>을 실행합니다. <strong>전체</strong>를 고르면 학생마다 학생 메뉴에서 고른 항목을 한 번에 작성합니다.</p>
+          <p>작성할 영역(행발·세특·자율·동아리·진로)을 선택한 뒤 <strong>작성 시작</strong>을 실행합니다. <strong>전체</strong>를 고르면 학생마다 학생 목록에서 고른 항목을 한 번에 작성합니다.</p>
           <div class="guide-ui-demo" aria-hidden="true">
             <p class="guide-ui-demo-label">화면 예시 — 일괄 작성</p>
             <div class="guide-ui-demo-inner">
@@ -558,9 +558,9 @@
         <section id="faq" class="guide-section">
           <h2>자주 묻는 질문</h2>
           <h3>행발과 세특을 한 번에 작성할 수 있나요?</h3>
-          <p>작성 메뉴의 일괄 작성에서 영역을 선택해 <strong>각각 실행</strong>해야 합니다. 행발 작성 후 세특으로 영역을 바꿔 다시 일괄 작성을 실행하세요.</p>
+          <p>작성하기의 일괄 작성에서 영역을 선택해 <strong>각각 실행</strong>해야 합니다. 행발 작성 후 세특으로 영역을 바꿔 다시 일괄 작성을 실행하세요.</p>
           <h3>세특 작성이 안 될 때</h3>
-          <p>학생 메뉴에서 해당 학생의 <strong>과목명</strong>이 입력되어 있는지 확인하세요. 과목명은 필수입니다.</p>
+          <p>학생 목록에서 해당 학생의 <strong>과목명</strong>이 입력되어 있는지 확인하세요. 과목명은 필수입니다.</p>
           <h3>작성본이 사라졌어요</h3>
           <p>기본 설정에서는 작성본이 브라우저에만 저장됩니다. 탭·브라우저를 닫으면 사라질 수 있습니다. 정기적으로 <strong>작성본 엑셀</strong>로 백업하세요.</p>
           <h3>엑셀 가져오기가 실패해요</h3>
