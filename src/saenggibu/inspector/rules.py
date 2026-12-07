@@ -10,7 +10,7 @@ from ..pattern_analyzer import load_patterns
 # NEIS 입력란 바이트 한도 (neis-counter · 2026 고교학점제 기준)
 DEFAULT_BYTE_LIMITS: dict[str, dict[str, int]] = {
     "행발": {"min": 250, "max": 850, "hard_max": 900},
-    "세특": {"min": 400, "max": 1400, "hard_max": 1500},
+    "세특": {"min": 1350, "max": 1490, "hard_max": 1500},
     "창체": {"min": 100, "max": 1400, "hard_max": 1500},
 }
 

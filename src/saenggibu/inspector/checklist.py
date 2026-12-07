@@ -10,7 +10,7 @@ INSPECT_CATEGORIES: list[dict[str, Any]] = [
     {
         "id": "char_count",
         "label": "NEIS 용량(바이트)",
-        "description": "행발 900byte, 세특·창체 1500byte (neis-counter 규칙)",
+        "description": "행발 900byte, 세특 1350~1500byte, 창체 1500byte",
         "codes": {"char_count_over", "char_count_high", "char_count_low"},
     },
     {

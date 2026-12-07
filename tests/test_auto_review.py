@@ -22,9 +22,18 @@ def test_volume_instruction_mentions_bytes():
 
 
 def test_clean_text_is_not_revised():
-    with patch.object(ar, "generate_text", return_value="성실하게 참여함.") as gen:
-        assert ar.write_and_review(section_key="행발", system="s", user="u") == "성실하게 참여함."
+    text = "수업에 성실하게 참여함."  # 33byte, 한도 30~60 안
+    with patch.object(ar, "generate_text", return_value=text) as gen:
+        assert ar.write_and_review(section_key="행발", system="s", user="u") == text
     assert gen.call_count == 1
+
+
+def test_short_text_is_expanded_with_original_request():
+    longer = "수업에 성실하게 참여하며 꼼꼼히 기록함."
+    with patch.object(ar, "generate_text", side_effect=["짧음.", longer]) as gen:
+        assert ar.write_and_review(section_key="행발", system="s", user="원래 메모") == longer
+    assert gen.call_count == 2
+    assert "원래 메모" in gen.call_args.kwargs["user"]
 
 
 def test_over_limit_is_revised_once():

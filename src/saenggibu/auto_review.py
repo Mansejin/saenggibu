@@ -12,9 +12,9 @@ from .inspector.runner import inspect_text
 
 logger = logging.getLogger(__name__)
 
-# 고쳐 쓸 대상: 오류(용량 초과·금지 항목)와 실명 노출. 나머지 경고·info는 그대로 둔다.
+# 고쳐 쓸 대상: 오류(용량 초과·금지 항목), 실명 노출, 분량 부족. 나머지 경고는 그대로 둔다.
 _REVISE_SEVERITIES = ("error",)
-_REVISE_CODES = ("real_name",)
+_REVISE_CODES = ("real_name", "char_count_low")
 
 
 def _needs_revise(issue) -> bool:
@@ -31,7 +31,8 @@ def volume_instruction(section_key: str) -> str:
     return (
         f"분량: NEIS 기준 {low}~{high}byte "
         f"(한글 1자 3byte, 영문·숫자·공백 1byte, 줄바꿈 2byte. 한글 약 {low // 3}~{high // 3}자). "
-        f"{limits['hard_max']}byte를 절대 넘기지 마세요."
+        f"{low}byte보다 짧으면 안 되고, {limits['hard_max']}byte를 절대 넘기지 마세요. "
+        "스타일 가이드에 적힌 글자 수보다 이 분량 기준이 우선입니다."
     )
 
 
@@ -68,9 +69,12 @@ def write_and_review(
 
     revise_user = (
         "아래 생활기록부 본문을 검수했더니 문제가 있었습니다. 지적된 문제만 고치고, "
-        "내용·사실·문체는 그대로 유지해 본문만 다시 출력하세요.\n\n"
+        "사실·문체는 그대로 유지해 본문만 다시 출력하세요. "
+        "분량이 부족하면 원래 요청에 있는 정보만으로 활동 과정·역량·성장을 더 구체적으로 풀어 쓰고, "
+        "입력에 없는 내용은 덧붙이지 마세요.\n\n"
         "## 검수 결과\n" + "\n".join(problems) + "\n\n"
         f"## {volume_instruction(section_key)}\n\n"
+        f"## 원래 요청\n{user}\n\n"
         f"## 본문\n{text}"
     )
     try:
