@@ -109,16 +109,22 @@
 
         <section id="overview" class="guide-section">
           <h2>화면 구성</h2>
-          <p>왼쪽 메뉴에서 화면을 고릅니다. 메뉴 아래에는 크레딧 게이지와 작성 모델 선택이 있습니다.</p>
+          <p>왼쪽 메뉴에서 화면을 고릅니다. <strong>작성하기</strong> 아래에 개별 작성과 일괄 작성이 있고, 메뉴 아래 카드에서 크레딧과 작성 모델을 확인합니다. 화면 폭이 좁으면 메뉴가 위쪽에 가로로 놓입니다.</p>
           <div class="guide-ui-demo" aria-hidden="true">
             <p class="guide-ui-demo-label">화면 예시 — 메뉴</p>
-            <div class="guide-ui-demo-inner">
-              <div class="guide-ui-demo-tabs">
-                <span class="guide-ui-demo-tab is-active">작성하기</span>
-                <span class="guide-ui-demo-tab">검토 목록</span>
-                <span class="guide-ui-demo-tab">학생 목록</span>
-                <span class="guide-ui-demo-tab">내 스타일</span>
-                <span class="guide-ui-demo-tab">검사기</span>
+            <div class="guide-ui-demo-inner" style="background:var(--bg)">
+              <div class="admin-sidenav" style="position:static;max-width:216px">
+                <div class="admin-sidenav-list">
+                  <span class="admin-tab active" data-tab="write">작성하기</span>
+                  <div class="admin-subnav">
+                    <span class="admin-subnav-btn active">개별 작성</span>
+                    <span class="admin-subnav-btn">일괄 작성</span>
+                  </div>
+                  <span class="admin-tab">검토 목록</span>
+                  <span class="admin-tab">학생 목록</span>
+                  <span class="admin-tab">내 스타일</span>
+                  <span class="admin-tab">검사기</span>
+                </div>
               </div>
             </div>
           </div>
@@ -143,6 +149,7 @@
         <section id="single" class="guide-section">
           <h2>개별 작성</h2>
           <p>학생을 등록하지 않고 메모만으로 한 편을 바로 씁니다. 결과는 저장되지 않으니 다른 화면으로 가기 전에 복사하세요.</p>
+          <p>왼쪽은 입력 칸, 오른쪽은 결과 카드입니다. 결과 카드는 스크롤해도 화면에 남아 있어 메모를 고치면서 결과를 볼 수 있습니다. 화면 폭이 좁으면 결과 카드가 입력 칸 아래로 내려갑니다.</p>
           <div class="guide-ui-demo" aria-hidden="true">
             <p class="guide-ui-demo-label">화면 예시 — 메모 칩</p>
             <div class="guide-ui-demo-inner">
