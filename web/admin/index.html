@@ -18,7 +18,7 @@
   <title>생기부 작성 · 관리자</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <link rel="stylesheet" href="/admin-static/css/style.css">
-  <link rel="stylesheet" href="/admin-static/css/admin.css?v=20261207o">
+  <link rel="stylesheet" href="/admin-static/css/admin.css?v=20261208a">
 </head>
 <body data-api-base="" data-assets-base="/admin-static">
   <div class="page admin-page">
@@ -100,7 +100,7 @@
             </div>
 
             <div class="admin-single-block" data-single-block="행발">
-              <div class="admin-trait-groups" id="traitGroups"></div>
+              <div class="admin-trait-groups" id="traitGroups" data-chip-set="행발" data-chip-target="singleHaengbal"></div>
               <div class="admin-field">
                 <label for="singleHaengbal">학생 특성</label>
                 <textarea id="singleHaengbal" class="admin-textarea" rows="5" placeholder="태도, 교우관계, 맡은 역할, 성장한 모습"></textarea>
@@ -128,6 +128,7 @@
                   <input id="singleTopic" placeholder="롤스의 정의론">
                 </div>
               </div>
+              <div class="admin-trait-groups" id="setukChips" data-chip-set="세특" data-chip-target="singleContent"></div>
               <div class="admin-field">
                 <label for="singleContent">활동 내용</label>
                 <textarea id="singleContent" class="admin-textarea" rows="6" placeholder="수업 중 한 탐구, 발표, 산출물, 태도"></textarea>
@@ -139,6 +140,7 @@
             </div>
 
             <div class="admin-single-block" data-single-block="창체" hidden>
+              <div class="admin-trait-groups" id="changcheChips" data-chip-target="singleChangche"></div>
               <div class="admin-field">
                 <label for="singleChangche" id="singleChangcheLabel">활동 메모</label>
                 <textarea id="singleChangche" class="admin-textarea" rows="6" placeholder="맡은 역할, 활동 과정, 배운 점"></textarea>
@@ -660,6 +662,6 @@
   </div>
   <div id="toast" class="toast"></div>
   <script src="/admin-static/js/theme.js?v=20260703"></script>
-  <script src="/admin-static/js/admin.js?v=20261207o"></script>
+  <script src="/admin-static/js/admin.js?v=20261208a"></script>
 </body>
 </html>

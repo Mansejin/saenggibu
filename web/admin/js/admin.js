@@ -3268,6 +3268,97 @@
       moreGrowth: ["자기 표현 연습 중", "계획 실천 노력 중", "새로운 일에 망설임"],
     },
   ];
+  const SETUK_GROUPS = [
+    {
+      name: "탐구",
+      chips: ["주제를 스스로 정함", "자료를 폭넓게 조사함", "가설을 세우고 검증함", "심화 탐구로 확장함"],
+      more: ["통계 자료를 분석함", "논문·전문 서적을 참고함", "실험을 설계함", "원인을 다각도로 분석함", "교과 개념을 실생활에 적용함", "타 교과와 연계함", "후속 탐구 계획을 세움", "탐구의 한계를 성찰함"],
+    },
+    {
+      name: "발표·토론",
+      chips: ["발표를 논리적으로 구성함", "근거를 들어 주장함", "질문에 명확히 답함", "반론을 수용함"],
+      more: ["시각 자료를 효과적으로 활용함", "토론을 이끎", "핵심을 요약해 전달함", "예시로 청중의 이해를 도움", "다른 의견을 정리해 대안을 제시함", "모둠 발표를 조율함"],
+    },
+    {
+      name: "산출물",
+      chips: ["보고서", "포스터", "카드뉴스", "소논문"],
+      more: ["영상", "발표 자료", "모형", "설문 조사", "독서 감상문", "프로그램 구현", "실험 보고서", "에세이"],
+    },
+    {
+      name: "수업 태도",
+      chips: ["수업에 적극 참여함", "질문이 많음", "필기를 꼼꼼히 함", "모둠 활동에 협력함"],
+      growth: ["개념 이해 보완 중"],
+      more: ["과제를 성실히 수행함", "친구에게 개념을 설명해 줌", "오답을 분석함", "피드백을 반영해 개선함", "꾸준히 복습함", "어려운 문제도 끝까지 해결함"],
+      moreGrowth: ["수업 참여 확대 필요", "과제 제출 노력 중"],
+    },
+    {
+      name: "역량",
+      chips: ["비판적 사고력", "문제 해결력", "의사소통 능력", "창의적 사고"],
+      more: ["정보 활용 능력", "협업 능력", "자기주도성", "공동체 의식", "융합적 사고", "데이터 해석 능력"],
+    },
+  ];
+
+  const CHANGCHE_GROUPS = {
+    자율: [
+      {
+        name: "역할",
+        chips: ["학급 임원", "학급 회의 진행", "1인 1역 수행", "행사 기획"],
+        more: ["학생회 활동", "캠페인 주도", "학급 규칙 제안", "학급 게시판 관리", "도우미 활동", "선거 관리"],
+      },
+      {
+        name: "활동",
+        chips: ["학급 특색 활동", "학교 축제", "체육대회", "안전 교육"],
+        more: ["인성 교육", "환경 캠페인", "민주시민 교육", "학급 신문 제작", "수련활동", "토론회", "학교폭력 예방 교육", "독서 활동"],
+      },
+      {
+        name: "성장",
+        chips: ["책임감을 보임", "리더십을 발휘함", "공동체 의식이 성장함", "친구들의 의견을 모음"],
+        more: ["갈등을 중재함", "솔선수범함", "문제를 주도적으로 해결함", "협력을 이끎", "규칙의 의미를 깨달음", "배려심이 깊어짐"],
+      },
+    ],
+    동아리: [
+      {
+        name: "역할",
+        chips: ["동아리 부장", "기획 담당", "자료 조사 담당", "발표 담당"],
+        more: ["기록 담당", "디자인 담당", "후배 멘토", "회계 담당", "홍보 담당", "실험 담당"],
+      },
+      {
+        name: "활동",
+        chips: ["주제 탐구", "실험", "독서 토론", "공연·전시"],
+        more: ["대회 참가", "축제 부스 운영", "캠페인", "기관 견학", "프로젝트 발표", "작품 제작", "전문가 특강", "소논문 작성"],
+      },
+      {
+        name: "성장",
+        chips: ["전공 관심이 깊어짐", "협업 능력이 성장함", "꾸준히 참여함", "주도적으로 기획함"],
+        more: ["문제를 해결함", "탐구를 확장함", "후배를 이끎", "결과를 공유함", "실패에서 배움", "역할을 성실히 수행함"],
+      },
+    ],
+    봉사: [
+      {
+        name: "활동",
+        chips: ["교내 환경 정화", "학습 멘토링", "지역 아동센터", "요양원 봉사"],
+        more: ["캠페인", "재능 기부", "헌혈", "도서관 봉사", "급식 도우미", "유기동물 보호소", "장애인 시설", "또래 상담"],
+      },
+      {
+        name: "성장",
+        chips: ["꾸준히 참여함", "자발적으로 참여함", "나눔의 의미를 깨달음", "공감 능력이 성장함"],
+        more: ["책임감 있게 임함", "지역사회에 관심을 가짐", "진로와 연계함", "봉사를 직접 계획함", "타인을 존중하게 됨", "감사하는 마음을 가짐"],
+      },
+    ],
+    진로: [
+      {
+        name: "활동",
+        chips: ["진로 검사", "진로 상담", "직업 탐색", "학과 탐색"],
+        more: ["진로 특강", "대학 탐방", "직업 체험", "전문가 인터뷰", "진로 포트폴리오", "진로 독서", "진로 발표", "모의 면접"],
+      },
+      {
+        name: "성장",
+        chips: ["진로 목표가 구체화됨", "적성을 발견함", "주도적으로 탐색함", "진로 계획을 세움"],
+        more: ["관련 역량을 기름", "진로를 확장함", "학업 계획을 세움", "롤모델을 찾음", "흥미와 적성을 비교함", "직업 윤리를 고민함"],
+      },
+    ],
+  };
+
   const CHANGCHE_SECTIONS = ["자율", "동아리", "봉사", "진로"];
   let volumeLimits = null;
   let lastSingleRange = null;
@@ -3314,10 +3405,22 @@
     });
     const label = document.getElementById("singleChangcheLabel");
     if (label) label.textContent = `${section} 활동 메모`;
+    const changcheBox = document.getElementById("changcheChips");
+    if (changcheBox && CHANGCHE_SECTIONS.includes(section) && changcheBox.dataset.chipSet !== section) {
+      changcheBox.dataset.chipSet = section;
+      renderChipBox(changcheBox);
+    }
     setupRange(document.getElementById("singleTarget"), document.getElementById("singleTargetValue"), section);
   }
 
   const expandedTraitGroups = new Set();
+
+  function chipGroupsFor(box) {
+    const set = box.dataset.chipSet;
+    if (set === "행발") return TRAIT_GROUPS;
+    if (set === "세특") return SETUK_GROUPS;
+    return CHANGCHE_GROUPS[set] || [];
+  }
 
   function traitChip(chip, { growth = false, extra = false } = {}) {
     const classes = ["admin-trait-chip"];
@@ -3326,43 +3429,62 @@
     return `<button type="button" class="${classes.join(" ")}" data-trait="${escapeAttr(chip)}">${escapeHtml(chip)}</button>`;
   }
 
-  function renderTraitChips() {
-    const box = document.getElementById("traitGroups");
-    if (!box) return;
-    box.innerHTML = TRAIT_GROUPS.map((group) => {
-      const open = expandedTraitGroups.has(group.name);
-      return `<div class="admin-trait-row${open ? " is-open" : ""}" data-group="${escapeAttr(group.name)}">
+  function renderChipBox(box) {
+    const set = box.dataset.chipSet;
+    box.innerHTML = chipGroupsFor(box).map((group) => {
+      const key = `${set}:${group.name}`;
+      const open = expandedTraitGroups.has(key);
+      const more = group.more || [];
+      const moreGrowth = group.moreGrowth || [];
+      const toggle = more.length || moreGrowth.length
+        ? `<button type="button" class="admin-trait-more" aria-expanded="${open}">${open ? "접기" : "더 보기"}</button>`
+        : "";
+      return `<div class="admin-trait-row${open ? " is-open" : ""}" data-group="${escapeAttr(key)}">
         <span class="admin-trait-name">${escapeHtml(group.name)}</span>
         <div class="admin-trait-chips">${[
           ...group.chips.map((chip) => traitChip(chip)),
-          ...group.more.map((chip) => traitChip(chip, { extra: true })),
-          ...group.growth.map((chip) => traitChip(chip, { growth: true })),
-          ...group.moreGrowth.map((chip) => traitChip(chip, { growth: true, extra: true })),
-        ].join("")}<button type="button" class="admin-trait-more" aria-expanded="${open}">${open ? "접기" : "더 보기"}</button></div>
+          ...more.map((chip) => traitChip(chip, { extra: true })),
+          ...(group.growth || []).map((chip) => traitChip(chip, { growth: true })),
+          ...moreGrowth.map((chip) => traitChip(chip, { growth: true, extra: true })),
+        ].join("")}${toggle}</div>
       </div>`;
     }).join("");
-    syncTraitChips();
+    syncChipBox(box);
   }
 
-  function haengbalTraits() {
-    const area = document.getElementById("singleHaengbal");
-    return (area?.value || "").split(/[,\n]/).map((item) => item.trim()).filter(Boolean);
+  function renderTraitChips() {
+    document.querySelectorAll("[data-chip-target]").forEach((box) => {
+      if (box.dataset.chipSet) renderChipBox(box);
+    });
   }
 
-  function syncTraitChips() {
-    const current = new Set(haengbalTraits());
-    document.querySelectorAll(".admin-trait-chip").forEach((chip) => {
+  function chipItems(text) {
+    return (text || "").split(/[,\n]/).map((item) => item.trim()).filter(Boolean);
+  }
+
+  function syncChipBox(box) {
+    const current = new Set(chipItems(document.getElementById(box.dataset.chipTarget)?.value));
+    box.querySelectorAll(".admin-trait-chip").forEach((chip) => {
       chip.classList.toggle("is-on", current.has(chip.dataset.trait));
     });
   }
 
-  function toggleTrait(trait) {
-    const area = document.getElementById("singleHaengbal");
+  function syncTraitChips() {
+    document.querySelectorAll("[data-chip-target]").forEach(syncChipBox);
+  }
+
+  function toggleChip(box, trait) {
+    const area = document.getElementById(box.dataset.chipTarget);
     if (!area) return;
-    const items = haengbalTraits();
-    const next = items.includes(trait) ? items.filter((item) => item !== trait) : [...items, trait];
-    area.value = next.join(", ");
-    syncTraitChips();
+    if (chipItems(area.value).includes(trait)) {
+      // 줄 구분은 살리고 해당 항목만 뺀다.
+      area.value = area.value.split("\n").map((line) => line.split(",").map((item) => item.trim())
+        .filter((item) => item && item !== trait).join(", ")).filter(Boolean).join("\n");
+    } else {
+      const base = area.value.replace(/[,\s]+$/, "");
+      area.value = base ? `${base}, ${trait}` : trait;
+    }
+    syncChipBox(box);
   }
 
   async function findSingleStandards() {
@@ -3600,19 +3722,21 @@
     });
   });
   document.getElementById("singleSectionChips")?.addEventListener("change", updateSingleSectionUi);
-  document.getElementById("traitGroups")?.addEventListener("click", (event) => {
-    const more = event.target.closest(".admin-trait-more");
-    if (more) {
-      const name = more.closest(".admin-trait-row")?.dataset.group;
-      if (expandedTraitGroups.has(name)) expandedTraitGroups.delete(name);
-      else expandedTraitGroups.add(name);
-      renderTraitChips();
-      return;
-    }
-    const chip = event.target.closest(".admin-trait-chip");
-    if (chip) toggleTrait(chip.dataset.trait);
+  document.querySelectorAll("[data-chip-target]").forEach((box) => {
+    box.addEventListener("click", (event) => {
+      const more = event.target.closest(".admin-trait-more");
+      if (more) {
+        const name = more.closest(".admin-trait-row")?.dataset.group;
+        if (expandedTraitGroups.has(name)) expandedTraitGroups.delete(name);
+        else expandedTraitGroups.add(name);
+        renderChipBox(box);
+        return;
+      }
+      const chip = event.target.closest(".admin-trait-chip");
+      if (chip) toggleChip(box, chip.dataset.trait);
+    });
+    document.getElementById(box.dataset.chipTarget)?.addEventListener("input", () => syncChipBox(box));
   });
-  document.getElementById("singleHaengbal")?.addEventListener("input", syncTraitChips);
   document.getElementById("singleTarget")?.addEventListener("input", (event) => {
     document.getElementById("singleTargetValue").textContent = formatBytes(event.target.value);
   });
