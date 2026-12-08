@@ -2933,3 +2933,145 @@ html[data-theme="dark"] .admin-issue-list li.is-ok {
     animation: none;
   }
 }
+
+/* ── 레이아웃 v2.7 ─────────────────────────────────── */
+
+/* 화면 폭: 넓은 모니터에서 작성 칸을 넉넉하게 */
+.admin-page {
+  max-width: 1280px;
+}
+
+.admin-shell {
+  grid-template-columns: 216px minmax(0, 1fr);
+  gap: 28px;
+}
+
+/* 사이드바: 카드 대신 배경 위에 바로 놓인 메뉴 */
+.admin-sidenav {
+  top: 24px;
+  gap: 20px;
+}
+
+.admin-sidenav-list {
+  padding: 0;
+  gap: 2px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.admin-sidenav .admin-tab {
+  padding: 10px 12px;
+}
+
+.admin-sidenav .admin-tab:hover,
+.admin-subnav-btn:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+.admin-sidenav .admin-tab.active {
+  background: var(--card);
+  color: var(--blue);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.admin-subnav {
+  margin: 2px 0 6px 12px;
+}
+
+.admin-sidenav .admin-credit {
+  border: 1px solid var(--border);
+  box-shadow: none;
+  border-radius: var(--radius-md);
+}
+
+/* 작성 화면: 입력 칸 넓게, 결과는 오른쪽에 고정 */
+.admin-write-grid {
+  grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr);
+  gap: 20px;
+}
+
+.admin-result-card {
+  top: 24px;
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+}
+
+.admin-result-empty {
+  margin: 0;
+  padding: 72px 16px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-md);
+}
+
+/* 입력 폼: 종류 → 메모 → 분량·방향 단락 */
+.admin-single-form {
+  gap: 18px;
+}
+
+.admin-single-block:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-trait-groups:not(:empty) {
+  padding: 14px;
+  background: var(--bg);
+  border-radius: var(--radius-md);
+}
+
+.admin-single-form > .admin-field:has(.admin-range) {
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+/* 일괄 작성 카드: 너무 넓게 퍼지지 않게 */
+#writeClass .admin-write-card {
+  max-width: 860px;
+}
+
+@media (max-width: 1180px) {
+  .admin-shell {
+    grid-template-columns: 192px minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .admin-write-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-result-card {
+    position: static;
+    max-height: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .admin-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-sidenav .admin-tab.active {
+    box-shadow: none;
+  }
+
+  .admin-subnav {
+    margin: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .admin-trait-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .admin-trait-name {
+    padding-top: 0;
+  }
+
+  .admin-trait-groups:not(:empty) {
+    padding: 12px;
+  }
+}
