@@ -3726,10 +3726,15 @@
     box.addEventListener("click", (event) => {
       const more = event.target.closest(".admin-trait-more");
       if (more) {
-        const name = more.closest(".admin-trait-row")?.dataset.group;
-        if (expandedTraitGroups.has(name)) expandedTraitGroups.delete(name);
-        else expandedTraitGroups.add(name);
-        renderChipBox(box);
+        // 다시 그리지 않고 그 줄만 펼친다.
+        const row = more.closest(".admin-trait-row");
+        const name = row?.dataset.group;
+        const open = !expandedTraitGroups.has(name);
+        if (open) expandedTraitGroups.add(name);
+        else expandedTraitGroups.delete(name);
+        row?.classList.toggle("is-open", open);
+        more.setAttribute("aria-expanded", String(open));
+        more.textContent = open ? "접기" : "더 보기";
         return;
       }
       const chip = event.target.closest(".admin-trait-chip");

@@ -2843,3 +2843,93 @@ html[data-theme="dark"] .admin-issue-list li.is-ok {
   border-color: var(--blue);
   color: var(--blue);
 }
+
+/* ── 인터랙션 디테일 ─────────────────────────────── */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* 누르면 살짝 눌리는 피드백 */
+.admin-btn,
+.admin-tab,
+.admin-subnav-btn,
+.admin-trait-chip,
+.admin-trait-more,
+.admin-chip-radio span {
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.admin-btn:not(:disabled):active,
+.admin-tab:active,
+.admin-subnav-btn:active,
+.admin-trait-chip:active,
+.admin-trait-more:active,
+.admin-chip-radio:active span {
+  transform: scale(0.97);
+}
+
+/* 키보드 포커스 */
+.admin-btn:focus-visible,
+.admin-tab:focus-visible,
+.admin-subnav-btn:focus-visible,
+.admin-trait-chip:focus-visible,
+.admin-trait-more:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* 입력칸 포커스 */
+.admin-textarea,
+.admin-field input:not([type="checkbox"]):not([type="file"]):not([type="radio"]):not([type="range"]),
+.admin-field select {
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.admin-textarea:focus,
+.admin-field input:not([type="checkbox"]):not([type="file"]):not([type="radio"]):not([type="range"]):focus,
+.admin-field select:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-light);
+}
+
+/* 칩 */
+.admin-trait-chip.is-on:hover {
+  background: var(--blue-hover);
+  border-color: var(--blue-hover);
+  color: #fff;
+}
+
+.admin-trait-row.is-open .admin-trait-chip.is-extra {
+  animation: admin-chip-in 180ms var(--ease-out) both;
+}
+
+@keyframes admin-chip-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+
+.admin-trait-groups + .admin-field {
+  margin-top: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-btn:active,
+  .admin-tab:active,
+  .admin-subnav-btn:active,
+  .admin-trait-chip:active,
+  .admin-trait-more:active,
+  .admin-chip-radio:active span {
+    transform: none;
+  }
+
+  .admin-trait-row.is-open .admin-trait-chip.is-extra {
+    animation: none;
+  }
+}
