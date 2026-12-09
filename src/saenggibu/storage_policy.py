@@ -7,7 +7,8 @@ from .models import StudentInput
 
 
 def store_generated_on_server() -> bool:
-    return os.getenv("SGB_STORE_GENERATED", "0").strip().lower() in ("1", "true", "yes")
+    """작성본을 서버에 저장한다 (기본). SGB_STORE_GENERATED=0이면 브라우저에만 둔다."""
+    return os.getenv("SGB_STORE_GENERATED", "1").strip().lower() not in ("0", "false", "no")
 
 
 def student_dict_for_disk(student: StudentInput) -> dict[str, Any]:

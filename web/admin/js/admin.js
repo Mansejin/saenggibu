@@ -883,6 +883,32 @@
     sessionStorage.removeItem(DRAFTS_KEY);
   }
 
+  async function uploadBrowserDrafts() {
+    if (!privacySettings.store_generated) return 0;
+    const drafts = loadDrafts();
+    const ids = Object.keys(drafts);
+    if (!ids.length) return 0;
+    let moved = 0;
+    for (const id of ids) {
+      const draft = drafts[id];
+      try {
+        if (draft?.generated && Object.keys(draft.generated).length) {
+          await api(`/api/students/${encodeURIComponent(id)}`, {
+            method: "PATCH",
+            body: { generated: draft.generated, status: draft.status || "done" },
+          });
+          moved += 1;
+        }
+        delete drafts[id];
+      } catch (error) {
+        if (error?.status === 404 || /찾을 수 없습니다/.test(error?.message || "")) delete drafts[id];
+      }
+    }
+    if (Object.keys(drafts).length) saveDrafts(drafts);
+    else clearAllDrafts();
+    return moved;
+  }
+
   function mergeStudentWithDraft(student) {
     if (privacySettings.store_generated) return student;
     const draft = getDraft(student.id);
@@ -3251,6 +3277,8 @@
 
   async function refreshAll(me) {
     await loadSystemInfo(me).catch(() => null);
+    const movedDrafts = await uploadBrowserDrafts().catch(() => 0);
+    if (movedDrafts) showToast(`이 브라우저의 작성본 ${movedDrafts}명을 서버에 옮겼습니다`);
     const results = await Promise.allSettled([
       loadStudents(),
       loadSamples(),

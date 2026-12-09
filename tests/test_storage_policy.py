@@ -8,8 +8,13 @@ from src.saenggibu.models import StudentInput
 from src.saenggibu.storage_policy import store_generated_on_server, student_dict_for_disk
 
 
-def test_store_generated_defaults_false(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_store_generated_defaults_true(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("SGB_STORE_GENERATED", raising=False)
+    assert store_generated_on_server() is True
+
+
+def test_store_generated_can_be_turned_off(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("SGB_STORE_GENERATED", "0")
     assert store_generated_on_server() is False
 
 

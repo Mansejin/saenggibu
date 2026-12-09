@@ -1,8 +1,16 @@
 from __future__ import annotations
 
+import pytest
+
 from src.saenggibu.models import StudentInput
 from src.saenggibu.storage_policy import apply_run_draft, apply_run_drafts, draft_map_from_items
 from src.saenggibu.write_sections import student_needs_section, students_needing_section
+
+
+@pytest.fixture(autouse=True)
+def _browser_only_drafts(monkeypatch: pytest.MonkeyPatch) -> None:
+    # 작성본을 브라우저에만 두는 모드(SGB_STORE_GENERATED=0)의 초안 병합을 검사한다.
+    monkeypatch.setenv("SGB_STORE_GENERATED", "0")
 
 
 def test_apply_run_draft_marks_setuk_complete() -> None:
