@@ -3075,3 +3075,10 @@ html[data-theme="dark"] .admin-issue-list li.is-ok {
     padding: 12px;
   }
 }
+/* 하단 링크: 누르기 쉬운 크기 */
+.admin-page-footer-links .admin-footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 8px;
+}

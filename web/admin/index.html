@@ -16,9 +16,10 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>생기부 작성 · 관리자</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233182f6'/%3E%3Cpath d='M9 10h14M9 16h14M9 22h9' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="/admin-static/css/style.css">
-  <link rel="stylesheet" href="/admin-static/css/admin.css?v=20261208c">
+  <link rel="stylesheet" href="/admin-static/css/style.css?v=20261209a">
+  <link rel="stylesheet" href="/admin-static/css/admin.css?v=20261209a">
 </head>
 <body data-api-base="" data-assets-base="/admin-static">
   <div class="page admin-page">
@@ -176,7 +177,7 @@
                 <div class="admin-byte-bar"><span class="admin-byte-fill"></span><span class="admin-byte-target"></span></div>
                 <div class="admin-byte-label" id="singleByteLabel"></div>
               </div>
-              <textarea id="singleText" class="admin-textarea admin-result-text" rows="14"></textarea>
+              <textarea id="singleText" aria-label="작성 결과" class="admin-textarea admin-result-text" rows="14"></textarea>
               <ul id="singleIssues" class="admin-issue-list"></ul>
             </div>
           </section>
@@ -236,7 +237,7 @@
           <h2>샘플 학습</h2>
           <form id="importSamplesForm">
             <div class="admin-toolbar-row">
-              <input id="samplesFile" class="admin-file-input" type="file" multiple accept="*/*">
+              <input id="samplesFile" aria-label="샘플 파일" class="admin-file-input" type="file" multiple accept="*/*">
               <button class="admin-btn secondary admin-btn-sm" type="button" data-file-trigger="samplesFile">파일 선택</button>
               <span class="admin-file-name" id="samplesFileName">xlsx, docx, tsv</span>
               <button id="analyzeBtn" class="admin-btn admin-btn-sm" type="button" disabled>분석 시작</button>
@@ -277,7 +278,7 @@
         <div class="admin-card" id="styleGuideCard" style="margin-top:16px">
           <h2>스타일 가이드</h2>
           <div class="admin-field">
-            <textarea id="styleGuideEditor" class="admin-textarea" rows="14" placeholder="샘플 학습에서 분석하면 여기에 채워집니다."></textarea>
+            <textarea id="styleGuideEditor" aria-label="스타일 가이드" class="admin-textarea" rows="14" placeholder="샘플 학습에서 분석하면 여기에 채워집니다."></textarea>
           </div>
           <div class="admin-actions admin-actions-end">
             <button id="saveStyleBtn" class="admin-btn" type="button" disabled>저장</button>
@@ -357,7 +358,7 @@
               <details class="admin-memo-panel" data-target="행발" open>
                 <summary>행발 메모</summary>
                 <div class="admin-field" style="margin-top:12px">
-                  <textarea id="simpleHaengbal" class="admin-textarea" rows="3" placeholder="태도·성품·대인관계 등"></textarea>
+                  <textarea id="simpleHaengbal" aria-label="행발 메모" class="admin-textarea" rows="3" placeholder="태도·성품·대인관계 등"></textarea>
                 </div>
                 <div class="admin-writing-tips" data-tips-section="행발"></div>
               </details>
@@ -394,19 +395,19 @@
               <details class="admin-memo-panel" data-target="자율" hidden>
                 <summary>자율 메모</summary>
                 <div class="admin-field" style="margin-top:12px">
-                  <textarea id="simpleJayul" class="admin-textarea" rows="3"></textarea>
+                  <textarea id="simpleJayul" aria-label="자율 메모" class="admin-textarea" rows="3"></textarea>
                 </div>
               </details>
               <details class="admin-memo-panel" data-target="동아리" hidden>
                 <summary>동아리 메모</summary>
                 <div class="admin-field" style="margin-top:12px">
-                  <textarea id="simpleDongari" class="admin-textarea" rows="3"></textarea>
+                  <textarea id="simpleDongari" aria-label="동아리 메모" class="admin-textarea" rows="3"></textarea>
                 </div>
               </details>
               <details class="admin-memo-panel" data-target="진로" hidden>
                 <summary>진로 메모</summary>
                 <div class="admin-field" style="margin-top:12px">
-                  <textarea id="simpleJillo" class="admin-textarea" rows="3"></textarea>
+                  <textarea id="simpleJillo" aria-label="진로 메모" class="admin-textarea" rows="3"></textarea>
                 </div>
               </details>
             </div>
@@ -424,7 +425,7 @@
             </div>
           </div>
           <form id="importStudentsForm" class="admin-registry-import">
-            <input id="studentsFile" class="admin-file-input" type="file" accept=".tsv,.csv,.xlsx,text/tab-separated-values,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+            <input id="studentsFile" aria-label="학생 파일" class="admin-file-input" type="file" accept=".tsv,.csv,.xlsx,text/tab-separated-values,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
             <button class="admin-btn secondary admin-btn-sm" type="button" data-file-trigger="studentsFile">파일 선택</button>
             <span class="admin-file-name" id="studentsFileName">tsv, csv, xlsx</span>
             <button id="importStudentsBtn" class="admin-btn admin-btn-sm" type="submit">가져오기</button>
@@ -662,6 +663,6 @@
   </div>
   <div id="toast" class="toast"></div>
   <script src="/admin-static/js/theme.js?v=20260703"></script>
-  <script src="/admin-static/js/admin.js?v=20261208b"></script>
+  <script src="/admin-static/js/admin.js?v=20261209a"></script>
 </body>
 </html>

@@ -823,9 +823,9 @@
     }
   }
 
-  async function loadSystemInfo() {
+  async function loadSystemInfo(preloaded) {
     try {
-      const data = await api("/api/auth/me");
+      const data = preloaded || (await api("/api/auth/me"));
       applyGeminiModels(data);
       if (data.privacy) {
         privacySettings = {
@@ -1103,7 +1103,61 @@
     if (footer) footer.hidden = false;
   }
 
+  // 주소(#화면)에 지금 보는 화면을 남겨 새로고침·뒤로 가기에 쓴다.
+  const initialHash = location.hash;
+  const ROUTE_TABS = ["write", "review", "students", "style", "inspect"];
+  let routeReady = false;
+  let routing = false;
+  let currentTab = "write";
+
+  function currentRouteHash() {
+    if (currentTab === "detail" && currentStudentId) return `#detail/${encodeURIComponent(currentStudentId)}`;
+    if (currentTab === "write") {
+      return `#write/${sessionStorage.getItem("sgb_write_mode") === "class" ? "class" : "single"}`;
+    }
+    return `#${currentTab}`;
+  }
+
+  function syncHash(replace = false) {
+    if (!routeReady || routing) return;
+    const hash = currentRouteHash();
+    if (location.hash === hash) return;
+    history[replace ? "replaceState" : "pushState"](null, "", hash);
+  }
+
+  async function applyRoute(hash) {
+    const [tab, arg] = String(hash || "").replace(/^#/, "").split("/");
+    routing = true;
+    try {
+      if (tab === "detail" && arg) {
+        await showStudent(decodeURIComponent(arg), "review");
+      } else if (tab === "write" || !ROUTE_TABS.includes(tab)) {
+        if (arg === "class" || arg === "single") setWriteMode(arg);
+        switchTab("write");
+      } else {
+        switchTab(tab);
+        if (tab === "style") loadSamples();
+      }
+    } catch {
+      switchTab("review");
+    } finally {
+      routing = false;
+      routeReady = true;
+    }
+    syncHash(true);
+  }
+
+  window.addEventListener("popstate", () => {
+    if (!routeReady) return;
+    if (!document.getElementById("panelDetail")?.hidden && !confirmLeaveDetail()) {
+      history.pushState(null, "", currentRouteHash());
+      return;
+    }
+    applyRoute(location.hash);
+  });
+
   function switchTab(name) {
+    currentTab = name;
     document.querySelectorAll(".admin-tab").forEach((btn) => {
       const tabName = btn.dataset.tab;
       if (tabName === "detail") {
@@ -1115,6 +1169,7 @@
       const key = panel.id.replace(/^panel/, "").toLowerCase();
       panel.hidden = key !== name;
     });
+    syncHash();
   }
 
   function statusPill(status) {
@@ -1461,7 +1516,7 @@
         <input class="memo-subject-career" value="${escapeHtml(info.career || "")}" placeholder="진로">
         <input class="memo-subject-assessment" value="${escapeHtml(info.assessment_type || "")}" placeholder="수행평가 형식">
         <input class="memo-subject-topic" value="${escapeHtml(info.topic || "")}" placeholder="주제">
-        <textarea class="admin-textarea memo-subject-content" rows="4" placeholder="활동 내용">${escapeHtml(info.content || info.notes || (info.activities || [])[0] || "")}</textarea>
+        <textarea class="admin-textarea memo-subject-content" rows="4" placeholder="활동 내용" aria-label="활동 내용">${escapeHtml(info.content || info.notes || (info.activities || [])[0] || "")}</textarea>
       </div>`;
   }
 
@@ -1500,7 +1555,7 @@
           (key) => `
         <details class="admin-memo-panel memo-edit-panel" data-target="${key}" ${selected.has(key) ? "open" : ""}>
           <summary>${WRITE_SECTION_LABELS[key] || key} 메모</summary>
-          <textarea class="admin-textarea memo-edit-changche" data-key="${key}" rows="3">${escapeHtml(
+          <textarea class="admin-textarea memo-edit-changche" data-key="${key}" rows="3" aria-label="${WRITE_SECTION_LABELS[key] || key} 메모">${escapeHtml(
             (student.changche || {})[key] || ""
           )}</textarea>
         </details>`
@@ -1732,6 +1787,17 @@
     }
   }
 
+  // 학생 목록과 검토 목록이 동시에 부르면 한 번만 요청한다.
+  let studentsInflight = null;
+  function fetchStudents() {
+    if (!studentsInflight) {
+      studentsInflight = api("/api/students").finally(() => {
+        studentsInflight = null;
+      });
+    }
+    return studentsInflight;
+  }
+
   async function loadStudents() {
     const tbody = document.getElementById("studentsTableBody");
     const toolbar = document.getElementById("studentsBulkActions");
@@ -1739,7 +1805,7 @@
     tbody.innerHTML = `<tr><td colspan="5">불러오는 중…</td></tr>`;
     if (toolbar) toolbar.hidden = true;
     try {
-      const data = await api("/api/students");
+      const data = await fetchStudents();
       const students = mergeStudentsWithDrafts(data.students);
       if (!students.length) {
         renderClassPendingSummary([]);
@@ -1852,7 +1918,7 @@
     tbody.innerHTML = `<tr><td colspan="5">불러오는 중…</td></tr>`;
     if (toolbar) toolbar.hidden = true;
     try {
-      const data = await api("/api/students");
+      const data = await fetchStudents();
       const reviewable = mergeStudentsWithDrafts(data.students).filter(
         (s) => s.status === "done" || s.status === "partial" || Object.keys(s.generated || {}).length
       );
@@ -2401,7 +2467,7 @@
             <label>행동특성 및 종합의견</label>
             <span class="inspect-char-count" data-for="행발">공백 제외 0자, 공백 포함 0자, 0바이트</span>
           </div>
-          <textarea class="admin-textarea detail-field" data-key="행발" rows="10">${escapeHtml(generated.행발)}</textarea>
+          <textarea class="admin-textarea detail-field" data-key="행발" rows="10" aria-label="행동특성 및 종합의견">${escapeHtml(generated.행발)}</textarea>
           <ul class="inspect-field-issues" data-for="행발"></ul>
         </div>`);
     }
@@ -2415,7 +2481,7 @@
             <label>세특 · ${escapeHtml(subject)}</label>
             <span class="inspect-char-count" data-for="${escapeAttr(key)}">공백 제외 0자, 공백 포함 0자, 0바이트</span>
           </div>
-          <textarea class="admin-textarea detail-field" data-key="${escapeAttr(key)}" rows="10">${escapeHtml(text)}</textarea>
+          <textarea class="admin-textarea detail-field" data-key="${escapeAttr(key)}" rows="10" aria-label="${escapeAttr(key)}">${escapeHtml(text)}</textarea>
           <ul class="inspect-field-issues" data-for="${escapeAttr(key)}"></ul>
         </div>`);
     }
@@ -2429,7 +2495,7 @@
             <label>창체 · ${escapeHtml(keyName)}</label>
             <span class="inspect-char-count" data-for="${escapeAttr(key)}">공백 제외 0자, 공백 포함 0자, 0바이트</span>
           </div>
-          <textarea class="admin-textarea detail-field" data-key="${escapeAttr(key)}" rows="10">${escapeHtml(text)}</textarea>
+          <textarea class="admin-textarea detail-field" data-key="${escapeAttr(key)}" rows="10" aria-label="${escapeAttr(key)}">${escapeHtml(text)}</textarea>
           <ul class="inspect-field-issues" data-for="${escapeAttr(key)}"></ul>
         </div>`);
     }
@@ -2570,9 +2636,9 @@
         throw new Error("로그인 응답이 올바르지 않습니다. API 서버를 재빌드해 주세요.");
       }
       setToken(data.token);
-      await api("/api/auth/me", { rawError: true });
+      const me = await api("/api/auth/me", { rawError: true });
       showApp();
-      await refreshAll();
+      await refreshAll(me);
     } catch (error) {
       setToken("");
       showGate();
@@ -3171,8 +3237,8 @@
     }
   });
 
-  async function refreshAll() {
-    await loadSystemInfo().catch(() => null);
+  async function refreshAll(me) {
+    await loadSystemInfo(me).catch(() => null);
     const results = await Promise.allSettled([
       loadStudents(),
       loadSamples(),
@@ -3193,7 +3259,8 @@
       }
     }
     await initWritingTips();
-    switchTab("write");
+    if (routeReady) switchTab("write");
+    else await applyRoute(initialHash);
   }
 
   document.querySelector(".admin-grade-pick")?.addEventListener("click", (event) => {
@@ -3397,6 +3464,9 @@
     return document.querySelector('input[name="singleSection"]:checked')?.value || "행발";
   }
 
+  const changcheMemos = {};
+  let changcheMemoSection = "";
+
   function updateSingleSectionUi() {
     const section = selectedSingleSection();
     const block = CHANGCHE_SECTIONS.includes(section) ? "창체" : section;
@@ -3405,6 +3475,12 @@
     });
     const label = document.getElementById("singleChangcheLabel");
     if (label) label.textContent = `${section} 활동 메모`;
+    const memo = document.getElementById("singleChangche");
+    if (memo && CHANGCHE_SECTIONS.includes(section) && changcheMemoSection !== section) {
+      if (changcheMemoSection) changcheMemos[changcheMemoSection] = memo.value;
+      memo.value = changcheMemos[section] || "";
+      changcheMemoSection = section;
+    }
     const changcheBox = document.getElementById("changcheChips");
     if (changcheBox && CHANGCHE_SECTIONS.includes(section) && changcheBox.dataset.chipSet !== section) {
       changcheBox.dataset.chipSet = section;
@@ -3578,12 +3654,12 @@
     };
     if (section === "행발") {
       payload.notes = document.getElementById("singleHaengbal")?.value.trim() || "";
-      if (!payload.notes) throw new Error("학생 특성을 입력하세요.");
+      if (!payload.notes) throw fieldError("학생 특성을 입력하세요.", "singleHaengbal");
     } else if (section === "세특") {
       payload.subject = document.getElementById("singleSubject")?.value.trim() || "";
-      if (!payload.subject) throw new Error("과목을 입력하세요.");
+      if (!payload.subject) throw fieldError("과목을 입력하세요.", "singleSubject");
       const content = document.getElementById("singleContent")?.value.trim() || "";
-      if (!content) throw new Error("활동 내용을 입력하세요.");
+      if (!content) throw fieldError("활동 내용을 입력하세요.", "singleContent");
       payload.info = {
         career: document.getElementById("singleCareer")?.value.trim() || "",
         assessment_type: document.getElementById("singleAssessment")?.value.trim() || "",
@@ -3594,9 +3670,15 @@
       };
     } else {
       payload.notes = document.getElementById("singleChangche")?.value.trim() || "";
-      if (!payload.notes) throw new Error("활동 메모를 입력하세요.");
+      if (!payload.notes) throw fieldError("활동 메모를 입력하세요.", "singleChangche");
     }
     return payload;
+  }
+
+  function fieldError(message, fieldId) {
+    const error = new Error(message);
+    error.fieldId = fieldId;
+    return error;
   }
 
   let singleLastPayload = null;
@@ -3648,6 +3730,7 @@
     document.getElementById("writeSingle").hidden = mode !== "single";
     document.getElementById("writeClass").hidden = mode !== "class";
     sessionStorage.setItem("sgb_write_mode", mode);
+    if (currentTab === "write") syncHash();
   }
 
   function updateClassTargetUi() {
@@ -3671,6 +3754,8 @@
       items += pending.length;
     }
     el.textContent = people ? `작성할 학생 ${people}명 · 항목 ${items}개` : "남은 작성 항목이 없습니다.";
+    const runBtn = document.getElementById("runBatchBtn");
+    if (runBtn) runBtn.disabled = !people;
   }
 
   async function runInspector(event) {
@@ -3756,6 +3841,11 @@
       payload = buildSinglePayload();
     } catch (error) {
       showToast(error.message);
+      const field = error.fieldId && document.getElementById(error.fieldId);
+      if (field) {
+        field.focus();
+        field.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
       return;
     }
     runSingleWrite(payload);
@@ -3806,9 +3896,9 @@
       showToast("관리자 UI가 오래됐습니다. 브라우저 캐시를 초기화하고 새로고침하세요.");
     }
     try {
-      await api("/api/auth/me", { rawError: true });
+      const me = await api("/api/auth/me", { rawError: true });
       showApp();
-      await refreshAll();
+      await refreshAll(me);
     } catch (error) {
       setToken("");
       showGate();

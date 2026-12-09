@@ -27,11 +27,23 @@ def _default_progress(section: str, message: str) -> None:
     print(f"[{section}] {message}")
 
 
+DEFAULT_STYLE_GUIDE = (
+    "- 문장은 '~함', '~임', '~보임' 같은 명사형 종결로 끝낸다.\n"
+    "- 관찰한 행동 → 과정 → 성장·역량 순서로 쓴다.\n"
+    "- 과장 없이 담백하게 쓰고, 같은 표현을 반복하지 않는다.\n"
+    "- 한 문단으로 이어 쓴다."
+)
+
+
 def _load_style_guide() -> str:
     patterns = load_patterns()
     if patterns and patterns.get("style_guide"):
         return str(patterns["style_guide"])
-    saved = analyze_and_save(use_gemini=False)
+    try:
+        saved = analyze_and_save(use_gemini=False)
+    except ValueError:
+        # 샘플을 아직 안 올렸으면 기본 문체로 쓴다.
+        return DEFAULT_STYLE_GUIDE
     return str(saved["style_guide"])
 
 

@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -37,6 +37,15 @@ def create_app() -> FastAPI:
         allow_headers=["Authorization", "Content-Type"],
     )
     app.include_router(router)
+
+    @app.middleware("http")
+    async def cache_versioned_static(request: Request, call_next):
+        response = await call_next(request)
+        # 주소에 ?v= 가 붙은 정적 파일은 내용이 바뀌면 주소도 바뀌므로 오래 캐시한다.
+        if request.url.path.startswith("/admin-static/") and request.query_params.get("v"):
+            if response.status_code in (200, 304):
+                response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        return response
 
     if ADMIN_STATIC.is_dir():
         app.mount("/admin-static", StaticFiles(directory=ADMIN_STATIC), name="admin-static")

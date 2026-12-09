@@ -61,7 +61,7 @@ def _collect_section_texts(samples: list[SampleRecord]) -> dict[str, list[str]]:
 def analyze_patterns_local(samples: list[SampleRecord] | None = None) -> dict[str, Any]:
     samples = samples or list_samples()
     if not samples:
-        raise ValueError("분석할 샘플이 없습니다. 먼저 `sgb.py samples import`로 과거 생기부를 넣으세요.")
+        raise ValueError("분석할 샘플이 없습니다. 내 스타일에서 예전 생기부 샘플을 먼저 올리세요.")
 
     buckets = _collect_section_texts(samples)
     stats: dict[str, Any] = {
