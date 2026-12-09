@@ -303,15 +303,30 @@ REGISTRY_SUBJECT_SUFFIXES: tuple[tuple[str, str], ...] = (
 )
 
 
+_ROW_INT_RE = re.compile(r"^(\d+)(?:\.0+)?\s*(?:학년|반|번)?$")
+
+
+def _parse_row_int(raw: str) -> int | None:
+    """'2', '2.0', '2학년', '5번' → 숫자. 읽을 수 없으면 None."""
+    match = _ROW_INT_RE.match(raw.strip())
+    return int(match.group(1)) if match else None
+
+
 def _row_int(row: dict[str, str], *keys: str, default: int = 0) -> int:
     for key in keys:
         raw = row.get(key, "").strip()
         if raw:
-            try:
-                return int(raw)
-            except ValueError:
-                return default
+            value = _parse_row_int(raw)
+            return default if value is None else value
     return default
+
+
+def _check_row_numbers(row: dict[str, str]) -> None:
+    for label, keys in (("학년", ("grade", "학년")), ("반", ("class_num", "반")), ("번호", ("number", "번호"))):
+        for key in keys:
+            raw = row.get(key, "").strip()
+            if raw and _parse_row_int(raw) is None:
+                raise ValueError(f"{label}은(는) 숫자로 적어 주세요. (지금: {raw})")
 
 
 def _row_str(row: dict[str, str], *keys: str) -> str:
@@ -528,23 +543,27 @@ def read_registry_table(path: Path) -> list[dict[str, str]]:
         from openpyxl import load_workbook
 
         workbook = load_workbook(path, read_only=True, data_only=True)
-        worksheet = workbook.active
-        rows_iter = worksheet.iter_rows(values_only=True)
         try:
-            header_cells = next(rows_iter)
-        except StopIteration:
-            return []
-        headers = [str(cell or "").strip() for cell in header_cells]
-        rows: list[dict[str, str]] = []
-        for values in rows_iter:
-            row = {
-                headers[index]: str(values[index] or "").strip()
-                for index in range(len(headers))
-                if headers[index]
-            }
-            if any(row.values()):
-                rows.append(row)
-        return rows
+            worksheet = workbook.active
+            rows_iter = worksheet.iter_rows(values_only=True)
+            try:
+                header_cells = next(rows_iter)
+            except StopIteration:
+                return []
+            headers = [str(cell or "").strip() for cell in header_cells]
+            rows: list[dict[str, str]] = []
+            for values in rows_iter:
+                row = {
+                    headers[index]: str(values[index] if values[index] is not None else "").strip()
+                    for index in range(min(len(headers), len(values)))
+                    if headers[index]
+                }
+                if any(row.values()):
+                    rows.append(row)
+            return rows
+        finally:
+            # 닫지 않으면 Windows에서 임시 파일을 지우지 못한다.
+            workbook.close()
     return read_table_file(path)
 
 
@@ -594,6 +613,7 @@ def preview_students_import(path: Path) -> dict[str, object]:
             errors.append(f"{index}행: 이름이 비어 있습니다.")
             continue
         try:
+            _check_row_numbers(row)
             student_from_row(row)
         except (TypeError, ValueError) as exc:
             errors.append(f"{index}행: {exc}")
@@ -651,6 +671,7 @@ def import_students_registry(path: Path, mode: str = "add") -> dict[str, object]
             errors.append(f"{index}행: 이름이 비어 있습니다.")
             continue
         try:
+            _check_row_numbers(row)
             existing = find_existing_for_row(row)
             if existing:
                 if mode == "skip":

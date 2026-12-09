@@ -45,6 +45,9 @@ def create_app() -> FastAPI:
         if request.url.path.startswith("/admin-static/") and request.query_params.get("v"):
             if response.status_code in (200, 304):
                 response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        elif request.url.path in ("/admin/saenggibu", "/admin/guide", "/admin/changelog"):
+            # 페이지는 매번 확인해서, 배포 뒤에 옛 화면이 남지 않게 한다.
+            response.headers["Cache-Control"] = "no-cache"
         return response
 
     if ADMIN_STATIC.is_dir():
