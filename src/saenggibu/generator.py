@@ -16,7 +16,7 @@ from .models import StudentInput
 from .secure_io import save_secure_json
 from .pattern_analyzer import analyze_and_save, load_patterns
 from .student_store import save_student
-from .usage import check_generation_allowed, record_generation
+from .usage import record_generation
 from .write_sections import normalize_write_sections, student_sections_complete
 
 
@@ -150,7 +150,6 @@ def generate_for_student(
     options: WriteOptions | None = None,
 ) -> StudentInput:
     notify = progress or _default_progress
-    check_generation_allowed()
     target_sections = normalize_write_sections(sections)
     style_guide = _load_style_guide()
 
@@ -278,7 +277,6 @@ def generate_single(
     options: WriteOptions | None = None,
 ) -> tuple[str, str]:
     """학생 등록 없이 한 편만 작성. (section_key, 본문)을 돌려준다."""
-    check_generation_allowed()
     style_guide = _load_style_guide()
     student = StudentInput(id="single", name="", grade=0, class_num=0, number=0)
     if section == "행발":

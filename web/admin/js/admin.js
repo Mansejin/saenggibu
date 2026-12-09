@@ -1706,12 +1706,7 @@
 
   function formatUsage(usage) {
     if (!usage) return "";
-    if (usage.unlimited) {
-      return `이번 달 ${usage.generations_used}건 작성`;
-    }
-    const left = usage.generations_remaining ?? 0;
-    const limit = usage.generations_limit ?? 0;
-    return `무료 플랜 · 이번 달 ${left}/${limit}건 남음`;
+    return `이번 달 ${usage.generations_used ?? 0}건 작성`;
   }
 
   async function loadModelSetting() {
@@ -3219,6 +3214,8 @@
     }
     const sectionLabel = WRITE_SECTION_LABELS[section] || section;
     const runTitle = section === "전체" ? "일괄 작성" : `${sectionLabel} 일괄 작성`;
+    const done = document.getElementById("classDone");
+    if (done) done.hidden = true;
     try {
       const data = await withAsyncRun(
         runTitle,
@@ -3229,12 +3226,27 @@
       const errCount = (data.errors || []).length;
       const msg = data.partialErrors
         ? `일부 실패: ${data.partialErrors}`
-        : data.message || `완료 ${data.processed || 0}명${errCount ? `, 오류 ${errCount}건` : ""}`;
-      showToast(msg);
+        : `${section === "전체" ? "일괄" : section} 작성 완료${data.processed ? ` · ${data.processed}명` : ""}${
+            errCount ? ` · 오류 ${errCount}건` : ""
+          }`;
       await Promise.all([loadStudents(), loadReviewList(), loadUsage()]);
+      if (done) {
+        done.dataset.state = data.partialErrors || errCount ? "warn" : "ok";
+        document.getElementById("classDoneText").textContent = msg;
+        done.hidden = false;
+        document.getElementById("classDoneReviewBtn")?.focus();
+      } else {
+        showToast(msg);
+      }
     } catch (error) {
       showToast(error.message);
     }
+  });
+
+  document.getElementById("classDoneReviewBtn")?.addEventListener("click", () => {
+    document.getElementById("classDone").hidden = true;
+    switchTab("review");
+    window.scrollTo({ top: 0 });
   });
 
   async function refreshAll(me) {

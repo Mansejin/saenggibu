@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import os
 import threading
 from datetime import datetime, timezone
 
@@ -14,25 +13,11 @@ def _month_key() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m")
 
 
-def _free_limit() -> int:
-    raw = os.getenv("SGB_FREE_GENERATIONS", "10").strip()
-    if not raw:
-        return 10
-    try:
-        return int(raw)
-    except ValueError:
-        return 10
-
-
 def _safe_generations(value: object) -> int:
     try:
         return max(0, int(value))  # type: ignore[arg-type]
     except (TypeError, ValueError):
         return 0
-
-
-def _plan() -> str:
-    return os.getenv("SGB_PLAN", "free").strip().lower() or "free"
 
 
 def load_usage() -> dict:
@@ -55,30 +40,8 @@ def load_usage() -> dict:
 
 
 def usage_summary() -> dict:
-    used = load_usage()["generations"]
-    limit = _free_limit()
-    plan = _plan()
-    unlimited = plan in ("pro", "paid", "admin")
-    return {
-        "plan": plan,
-        "month": _month_key(),
-        "generations_used": used,
-        "generations_limit": None if unlimited else limit,
-        "generations_remaining": None if unlimited else max(0, limit - used),
-        "unlimited": unlimited,
-    }
-
-
-def check_generation_allowed() -> None:
-    summary = usage_summary()
-    if summary["unlimited"]:
-        return
-    remaining = summary["generations_remaining"]
-    if remaining is not None and remaining <= 0:
-        raise RuntimeError(
-            f"이번 달 무료 작성 한도({summary['generations_limit']}건)를 모두 사용했습니다. "
-            "Pro 플랜으로 업그레이드하거나 다음 달에 다시 시도하세요."
-        )
+    """작성 한도는 없다. 이번 달 작성 건수만 알려 준다."""
+    return {"month": _month_key(), "generations_used": load_usage()["generations"]}
 
 
 _record_lock = threading.Lock()

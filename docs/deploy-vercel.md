@@ -30,7 +30,7 @@ Vercel Hobby 함수는 요청당 최대 300초입니다. 일괄 작성은 학생
 
 ## 환경변수 (Production)
 
-`BAZE_API_KEY`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, `SGB_DATA_KEY` (Secret) / `SGB_MODEL`, `SGB_PLAN=admin`, `SGB_COOKIE_SECURE=1`, `SGB_ALLOWED_ORIGINS` / `KV_*` (Upstash 연동이 자동 설정)
+`BAZE_API_KEY`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, `SGB_DATA_KEY` (Secret) / `SGB_MODEL`, `SGB_COOKIE_SECURE=1`, `SGB_ALLOWED_ORIGINS` / `KV_*` (Upstash 연동이 자동 설정)
 
 AI 호출은 모두 BAZE API Gateway(`src/saenggibu/baze_gateway.py`)를 거칩니다. 모델은 `SGB_MODEL`에 BAZE 모델 ID로 넣습니다 (`gemini-*`는 Gemini 형식, `claude-*`는 Anthropic 형식, 나머지는 OpenAI 호환 형식으로 호출). 쓸 수 있는 모델 ID는 `python scripts/baze-models.py`로 확인합니다. 기본값은 `claude-sonnet-5-5`이고, 관리 화면 크레딧 게이지의 작성 모델 선택(Sonnet 5.5 / Gemini 4 Argon)이 저장돼 있으면 그 값이 우선합니다.
 

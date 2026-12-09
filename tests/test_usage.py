@@ -8,14 +8,11 @@ import pytest
 from src.saenggibu import usage as usage_mod
 
 
-def test_free_limit_empty_env(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("SGB_FREE_GENERATIONS", "")
-    assert usage_mod._free_limit() == 10
-
-
-def test_free_limit_invalid_env(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("SGB_FREE_GENERATIONS", "many")
-    assert usage_mod._free_limit() == 10
+def test_usage_summary_has_no_limit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(usage_mod, "USAGE_PATH", tmp_path / "usage.json")
+    summary = usage_mod.usage_summary()
+    assert summary["generations_used"] == 0
+    assert "generations_limit" not in summary
 
 
 def test_load_usage_corrupt_json(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

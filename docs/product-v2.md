@@ -27,16 +27,11 @@ TSV 업로드는 **고급** 메뉴로만 남겨 두었습니다. 기본 경로�
 
 파싱 결과는 `StudentInput` JSON으로 저장되며, 이후 일괄 작성에 사용됩니다.
 
-## 요금제 (스캐폴드)
+## 작성 횟수
 
-| 플랜 | 환경 변수 | 한도 |
-|------|-----------|------|
-| 무료 | `SGB_PLAN=free` (기본) | 월 `SGB_FREE_GENERATIONS`건 (기본 10) |
-| Pro | `SGB_PLAN=pro` 또는 `paid` | 무제한 |
+개인용이라 작성 한도는 없다 (2026-12-09, v2.6.3에서 무료 플랜 제한 제거). `record_generation()`이 이번 달 작성 건수만 센다.
 
-- `GET /api/usage` — 남은 횟수 확인
-- 작성 시 `check_generation_allowed()` → 성공 후 `record_generation()`
-- **결제 연동(Stripe 등)은 아직 없음** — Vercel 환경변수 `SGB_PLAN`으로 수동 전환
+- `GET /api/usage` — 이번 달 작성 건수와 BAZE 크레딧
 
 ## API 요약 (v2)
 
@@ -49,7 +44,7 @@ TSV 업로드는 **고급** 메뉴로만 남겨 두었습니다. 기본 경로�
 | GET | `/api/patterns` | 스타일 가이드 조회 |
 | PUT | `/api/patterns/style-guide` | 스타일 가이드 수정 |
 | PATCH | `/api/students/{id}` | 작성본 수정 저장 |
-| GET | `/api/usage` | 무료 한도 |
+| GET | `/api/usage` | 이번 달 작성 건수·크레딧 |
 
 ## 배포 후 확인
 

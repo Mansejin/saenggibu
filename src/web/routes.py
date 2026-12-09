@@ -249,14 +249,7 @@ def auth_me(session: AdminSession = Depends(require_admin)) -> dict[str, Any]:
         usage = usage_summary()
     except Exception as exc:
         logger.exception("usage summary failed")
-        usage = {
-            "plan": "free",
-            "month": "",
-            "generations_used": 0,
-            "generations_limit": 10,
-            "generations_remaining": 10,
-            "unlimited": False,
-        }
+        usage = {"month": "", "generations_used": 0}
     return {
         "ok": True,
         "admin": True,

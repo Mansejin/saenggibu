@@ -7,7 +7,6 @@ from src.saenggibu.models import StudentInput
 
 
 @patch("src.saenggibu.generator._load_style_guide", return_value="스타일")
-@patch("src.saenggibu.generator.check_generation_allowed")
 @patch("src.saenggibu.generator.save_student", side_effect=lambda student: student)
 @patch("src.saenggibu.generator.record_generation")
 @patch("src.saenggibu.generator.write_and_review", return_value="초안 본문")
@@ -15,7 +14,6 @@ def test_generate_writes_without_auto_proofread(
     mock_generate,
     mock_record,
     _save,
-    _check,
     _style,
 ) -> None:
     student = StudentInput(

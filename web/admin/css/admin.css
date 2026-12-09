@@ -3082,3 +3082,33 @@ html[data-theme="dark"] .admin-issue-list li.is-ok {
   min-height: 36px;
   padding: 0 8px;
 }
+
+/* 일괄 작성 완료 안내 */
+.admin-class-done {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--blue-light);
+  color: var(--text);
+}
+
+.admin-class-done[hidden] {
+  display: none;
+}
+
+.admin-class-done[data-state="warn"] {
+  background: var(--orange-bg);
+}
+
+.admin-class-done p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.admin-class-done .admin-btn {
+  flex-shrink: 0;
+}
