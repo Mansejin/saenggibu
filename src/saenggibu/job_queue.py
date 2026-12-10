@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import os
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -219,9 +219,15 @@ def _interleave_by_student(tasks: list[list[str]]) -> list[list[str]]:
 
 
 def _run_wave(
-    job_id: str, runnable: list[tuple[Any, str]], options: WriteOptions | None = None
+    job_id: str,
+    runnable: list[tuple[Any, str]],
+    options: WriteOptions | None = None,
+    on_done: Any = None,
 ) -> list[tuple[Any, Any]]:
-    """[(student, updated 또는 예외)] — 입력 순서 유지."""
+    """[(student, updated 또는 예외)] — 입력 순서 유지.
+
+    on_done(끝난 수, 아직 쓰는 중인 (student, section) 목록)은 한 명이 끝날 때마다 불린다.
+    """
     if len(runnable) == 1:
         student, section = runnable[0]
         try:
@@ -245,6 +251,11 @@ def _run_wave(
             (student, pool.submit(generate_for_student, student, sections=[section], progress=_quiet, options=options))
             for student, section in runnable
         ]
+        if on_done:
+            pending = {future: index for index, (_, future) in enumerate(futures)}
+            for count, future in enumerate(as_completed(list(pending)), start=1):
+                del pending[future]
+                on_done(count, [runnable[index] for index in sorted(pending.values())])
         results: list[tuple[Any, Any]] = []
         for student, future in futures:
             try:
@@ -378,15 +389,24 @@ def execute_run_job(job_id: str, lease_token: str | None = None) -> RunJob:
                 job.errors.append({"id": student_id, "name": student_id, "error": "학생을 찾을 수 없습니다."})
 
             if runnable:
-                names = ", ".join(student.display_name for student, _ in runnable)
                 job.current_label = runnable[0][0].display_name
                 job.current_section = runnable[0][1]
                 job.processed = job.cursor
-                job.message = f"{names} · {runnable[0][1]} 작성 중..."
+                job.message = "작성 중..."
                 _set_lease(job, lease_token)
                 save_job(job)
 
-            for student, outcome in _run_wave(job_id, runnable, WriteOptions.from_dict(job.options)):
+            def _advance(count: int, remaining: list[tuple[Any, str]], base: int = job.cursor) -> None:
+                # 한 명이 끝날 때마다 숫자를 올리고, 아직 쓰는 학생 한 명을 보여 준다.
+                job.processed = base + count
+                if remaining:
+                    job.current_label = remaining[0][0].display_name
+                    job.current_section = remaining[0][1]
+                job.message = "작성 중..."
+                save_job(job)
+
+            outcomes = _run_wave(job_id, runnable, WriteOptions.from_dict(job.options), on_done=_advance)
+            for student, outcome in outcomes:
                 if isinstance(outcome, BaseException):
                     if _is_single(job):
                         raise outcome
