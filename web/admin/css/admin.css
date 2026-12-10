@@ -3738,14 +3738,3 @@ html[data-theme="dark"] .admin-issue-list li.is-ok {
 .assess-class-pick {
   gap: 6px;
 }
-
-/* 삭제 칸은 표 바깥 여백처럼 보이게 */
-.assess-col-del {
-  width: 34px;
-}
-
-.assess-grid th.assess-col-del,
-.assess-grid td.assess-del-cell {
-  background: var(--card);
-  border-bottom-color: transparent;
-}
