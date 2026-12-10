@@ -19,7 +19,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233182f6'/%3E%3Cpath d='M9 10h14M9 16h14M9 22h9' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <link rel="stylesheet" href="/admin-static/css/style.css?v=20261209a">
-  <link rel="stylesheet" href="/admin-static/css/admin.css?v=20261210b">
+  <link rel="stylesheet" href="/admin-static/css/admin.css?v=20261210c">
 </head>
 <body data-api-base="" data-assets-base="/admin-static">
   <div class="page admin-page">
@@ -62,11 +62,16 @@
       <div class="admin-shell">
         <nav class="admin-sidenav" aria-label="메뉴">
           <div class="admin-tabs admin-sidenav-list">
-            <button class="admin-tab active" data-tab="write" type="button">작성하기</button>
-            <div class="admin-subnav" role="tablist" aria-label="작성 방식"><button type="button" class="admin-subnav-btn active" data-write-mode="single" role="tab" aria-selected="true">개별 작성</button><button type="button" class="admin-subnav-btn" data-write-mode="class" role="tab" aria-selected="false">일괄 작성</button></div>
-            <button class="admin-tab" data-tab="review" type="button">검토 목록</button>
-            <button class="admin-tab" data-tab="students" type="button">학생 목록</button>
-            <button class="admin-tab" data-tab="assess" type="button">수행평가</button>
+            <p class="admin-nav-label">작업 순서</p>
+            <p class="admin-nav-group"><span class="admin-nav-step">1</span>입력</p>
+            <div class="admin-subnav">
+              <button class="admin-tab admin-nav-sub" data-tab="students" type="button">학생·메모</button>
+              <button class="admin-tab admin-nav-sub" data-tab="assess" type="button">수행평가</button>
+            </div>
+            <button class="admin-tab" data-tab="write" data-mode="class" type="button"><span class="admin-nav-step">2</span>작성</button>
+            <button class="admin-tab" data-tab="review" type="button"><span class="admin-nav-step">3</span>검토</button>
+            <p class="admin-nav-label">도구</p>
+            <button class="admin-tab" data-tab="write" data-mode="single" type="button">개별 작성</button>
             <button class="admin-tab" data-tab="style" type="button">내 스타일</button>
             <button class="admin-tab" data-tab="inspect" type="button">검사기</button>
             <button class="admin-tab" data-tab="detail" type="button" hidden>상세</button>
@@ -88,6 +93,14 @@
           </aside>
         </nav>
         <div class="admin-main">
+      <div id="flowBar" class="flow-bar" hidden>
+        <div id="flowScope" class="flow-scope" role="group" aria-label="대상 반"></div>
+        <ol class="flow-steps">
+          <li><button type="button" class="flow-step" data-flow="1"><span class="flow-num">1</span><span class="flow-name">입력</span><span class="flow-count" id="flowCount1"></span></button></li>
+          <li><button type="button" class="flow-step" data-flow="2"><span class="flow-num">2</span><span class="flow-name">작성</span><span class="flow-count" id="flowCount2"></span></button></li>
+          <li><button type="button" class="flow-step" data-flow="3"><span class="flow-num">3</span><span class="flow-name">검토</span><span class="flow-count" id="flowCount3"></span></button></li>
+        </ol>
+      </div>
       <div id="panelWrite" class="admin-panel">
         <div id="writeSingle" class="admin-write-grid">
           <form id="singleForm" class="admin-card admin-single-form" autocomplete="off">
@@ -187,7 +200,7 @@
         <div id="writeClass" hidden>
           <div class="admin-card admin-write-card">
           <div class="admin-write-card-head">
-            <h2>일괄 작성</h2>
+            <h2>작성</h2>
             <p id="usageText" class="admin-write-usage">이번 달 작성 횟수 확인 중…</p>
           </div>
           <div class="admin-write-segments" id="writeSectionChoices" role="radiogroup" aria-label="작성 영역">
@@ -231,7 +244,7 @@
           <button id="runBatchBtn" class="admin-btn admin-write-cta" type="button">작성 시작</button>
           <div id="classDone" class="admin-class-done" role="status" hidden>
             <p id="classDoneText"></p>
-            <button id="classDoneReviewBtn" class="admin-btn admin-btn-sm" type="button">검토 목록 보기</button>
+            <button id="classDoneReviewBtn" class="admin-btn admin-btn-sm" type="button">검토로 가기</button>
           </div>
         </div>
       </div>
@@ -517,7 +530,7 @@
             <button id="assessAddRowBtn" class="admin-btn secondary admin-btn-sm" type="button">행 추가</button>
             <span id="assessStatus" class="admin-muted" role="status"></span>
             <button id="assessSaveBtn" class="admin-btn secondary" type="button" disabled>저장</button>
-            <button id="assessRunBtn" class="admin-btn" type="button">세특 일괄 작성</button>
+            <button id="assessRunBtn" class="admin-btn" type="button">이 반 세특 작성</button>
           </div>
           <ul class="admin-guide-tips assess-tips">
             <li>엑셀에서 여러 칸을 복사해 붙여 넣으면 칸에 맞춰 들어갑니다.</li>
@@ -529,7 +542,7 @@
 
       <div id="panelReview" class="admin-panel" hidden>
         <div class="admin-card">
-          <h2>검토 목록</h2>
+          <h2>검토</h2>
           <div id="reviewBulkActions" class="admin-samples-toolbar" hidden>
             <div class="admin-samples-toolbar-left">
               <span id="reviewCountBadge" class="admin-samples-count">0명</span>
@@ -732,6 +745,6 @@
   </div>
   <div id="toast" class="toast"></div>
   <script src="/admin-static/js/theme.js?v=20260703"></script>
-  <script src="/admin-static/js/admin.js?v=20261210b"></script>
+  <script src="/admin-static/js/admin.js?v=20261210c"></script>
 </body>
 </html>

@@ -730,6 +730,11 @@
     if (limit) payload.limit = limit;
     const drafts = buildRunDraftsPayload();
     if (drafts.length) payload.drafts = drafts;
+    if (!studentId && flowScope) {
+      const [grade, classNum] = flowScope.split("-").map(Number);
+      payload.grade = grade;
+      payload.class_num = classNum;
+    }
     const direction = document.getElementById("classDirection")?.value.trim();
     if (direction) payload.direction = direction;
     const targetField = document.getElementById("classTargetField");
@@ -1157,6 +1162,14 @@
     try {
       if (tab === "detail" && arg) {
         await showStudent(decodeURIComponent(arg), "review");
+      } else if (!tab) {
+        // 처음 들어오면 작업 순서에 맞춰: 학생이 없으면 입력, 있으면 작성
+        if (flowStudents.length) {
+          setWriteMode("class");
+          switchTab("write");
+        } else {
+          switchTab("students");
+        }
       } else if (tab === "write" || !ROUTE_TABS.includes(tab)) {
         if (arg === "class" || arg === "single") setWriteMode(arg);
         switchTab("write");
@@ -1184,13 +1197,7 @@
 
   function switchTab(name) {
     currentTab = name;
-    document.querySelectorAll(".admin-tab").forEach((btn) => {
-      const tabName = btn.dataset.tab;
-      if (tabName === "detail") {
-        btn.hidden = name !== "detail";
-      }
-      btn.classList.toggle("active", tabName === name);
-    });
+    updateNavActive();
     document.querySelectorAll(".admin-panel").forEach((panel) => {
       const key = panel.id.replace(/^panel/, "").toLowerCase();
       panel.hidden = key !== name;
@@ -1830,6 +1837,7 @@
       const data = await fetchStudents();
       const students = mergeStudentsWithDrafts(data.students);
       if (!students.length) {
+        setFlowStudents([]);
         renderClassPendingSummary([]);
         tbody.innerHTML = `<tr><td colspan="5" class="admin-muted">등록된 학생이 없습니다.</td></tr>`;
         selectedStudentIds.clear();
@@ -1837,6 +1845,7 @@
         return;
       }
       detailOrder.students = [];
+      setFlowStudents(students);
       renderClassPendingSummary(students);
       tbody.innerHTML = students
       .map((s) => {
@@ -1941,11 +1950,12 @@
     if (toolbar) toolbar.hidden = true;
     try {
       const data = await fetchStudents();
-      const reviewable = mergeStudentsWithDrafts(data.students).filter(
-        (s) => s.status === "done" || s.status === "partial" || Object.keys(s.generated || {}).length
-      );
+      const reviewable = mergeStudentsWithDrafts(data.students).filter((s) => isReviewable(s) && inFlowScope(s));
       if (!reviewable.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="admin-muted">아직 작성된 생기부가 없습니다. 작성하기의 일괄 작성에서 작성하세요.</td></tr>`;
+        const scopeLabel = flowScopeLabel();
+        tbody.innerHTML = `<tr><td colspan="5" class="admin-muted">${
+          scopeLabel ? `${scopeLabel}은 ` : ""
+        }아직 작성된 생기부가 없습니다. 2 작성 단계에서 작성하세요.</td></tr>`;
         selectedReviewIds.clear();
         detailOrder.review = [];
         updateReviewSelectionUi(0);
@@ -2691,6 +2701,7 @@
       const tab = btn.dataset.tab;
       if (tab === "detail") return;
       if (!document.getElementById("panelDetail")?.hidden && !confirmLeaveDetail()) return;
+      if (tab === "write" && btn.dataset.mode) setWriteMode(btn.dataset.mode);
       switchTab(tab);
       if (tab === "style") loadSamples();
       if (tab === "inspect" || tab === "write") loadVolumeLimits().catch(() => {});
@@ -3257,13 +3268,16 @@
             errCount ? ` · 오류 ${errCount}건` : ""
           }`;
       await Promise.all([loadStudents(), loadReviewList(), loadUsage()]);
-      if (done) {
-        done.dataset.state = data.partialErrors || errCount ? "warn" : "ok";
+      if (done && (data.partialErrors || errCount)) {
+        // 실패가 섞이면 이 화면에 남겨 내용을 보여 준다.
+        done.dataset.state = "warn";
         document.getElementById("classDoneText").textContent = msg;
         done.hidden = false;
         document.getElementById("classDoneReviewBtn")?.focus();
       } else {
         showToast(msg);
+        switchTab("review");
+        window.scrollTo({ top: 0 });
       }
     } catch (error) {
       showToast(error.message);
@@ -3274,6 +3288,120 @@
     document.getElementById("classDone").hidden = true;
     switchTab("review");
     window.scrollTo({ top: 0 });
+  });
+
+  // ── 작업 흐름: 입력 → 작성 → 검토 ───────────────────────
+  let flowStudents = [];
+  let flowScope = sessionStorage.getItem("sgb_flow_scope") || ""; // "" = 전체, "2-3" = 2학년 3반
+
+  function inFlowScope(student) {
+    return !flowScope || `${student.grade}-${student.class_num}` === flowScope;
+  }
+
+  function flowScopeLabel() {
+    if (!flowScope) return "";
+    const [grade, classNum] = flowScope.split("-");
+    return `${grade}학년 ${classNum}반`;
+  }
+
+  function isReviewable(student) {
+    return student.status === "done" || student.status === "partial" || Object.keys(student.generated || {}).length > 0;
+  }
+
+  function currentFlowStep() {
+    if (currentTab === "students" || currentTab === "assess") return 1;
+    if (currentTab === "write") return sessionStorage.getItem("sgb_write_mode") === "class" ? 2 : 0;
+    if (currentTab === "review" || currentTab === "detail") return 3;
+    return 0;
+  }
+
+  function updateNavActive() {
+    const mode = sessionStorage.getItem("sgb_write_mode") === "class" ? "class" : "single";
+    document.querySelectorAll(".admin-tab").forEach((btn) => {
+      const tabName = btn.dataset.tab;
+      if (tabName === "detail") btn.hidden = currentTab !== "detail";
+      let on = tabName === currentTab;
+      if (on && tabName === "write") on = btn.dataset.mode === mode;
+      if (currentTab === "detail" && tabName === "review") on = true;
+      btn.classList.toggle("active", on);
+      if (on) btn.setAttribute("aria-current", "page");
+      else btn.removeAttribute("aria-current");
+    });
+    renderFlowBar();
+  }
+
+  function renderFlowBar() {
+    const bar = document.getElementById("flowBar");
+    if (!bar) return;
+    const step = currentFlowStep();
+    bar.hidden = !step;
+    if (!step) return;
+
+    const classes = [...new Set(flowStudents.map((s) => `${s.grade}-${s.class_num}`))].sort((a, b) => {
+      const [ag, ac] = a.split("-").map(Number);
+      const [bg, bc] = b.split("-").map(Number);
+      return ag - bg || ac - bc;
+    });
+    if (flowScope && !classes.includes(flowScope)) classes.push(flowScope);
+    const chip = (value, label) =>
+      `<button type="button" class="flow-chip${value === flowScope ? " active" : ""}" data-scope="${value}" aria-pressed="${
+        value === flowScope
+      }">${label}</button>`;
+    const scopeEl = document.getElementById("flowScope");
+    scopeEl.innerHTML = classes.length
+      ? chip("", "전체") + classes.map((key) => chip(key, `${key.replace("-", "학년 ")}반`)).join("")
+      : "";
+    scopeEl.hidden = !classes.length;
+
+    const scoped = flowStudents.filter(inFlowScope);
+    const waiting = scoped.filter((s) => s.status !== "done" && pendingItems(s).length).length;
+    const reviewable = scoped.filter(isReviewable).length;
+    document.getElementById("flowCount1").textContent = `${scoped.length}명`;
+    document.getElementById("flowCount2").textContent = `대기 ${waiting}명`;
+    document.getElementById("flowCount3").textContent = `${reviewable}명`;
+    bar.querySelectorAll(".flow-step").forEach((btn) => {
+      const on = Number(btn.dataset.flow) === step;
+      btn.classList.toggle("active", on);
+      if (on) btn.setAttribute("aria-current", "step");
+      else btn.removeAttribute("aria-current");
+    });
+  }
+
+  function setFlowStudents(students) {
+    flowStudents = students || [];
+    renderFlowBar();
+  }
+
+  function setFlowScope(scope, { refresh = true } = {}) {
+    flowScope = scope || "";
+    sessionStorage.setItem("sgb_flow_scope", flowScope);
+    renderFlowBar();
+    if (!refresh) return;
+    renderClassPendingSummary(flowStudents);
+    loadReviewList();
+    if (currentTab === "assess" && flowScope) {
+      const [grade, classNum] = flowScope.split("-").map(Number);
+      if (grade !== assess.grade || classNum !== assess.classNum) assessSwitchClass(grade, classNum);
+    }
+  }
+
+  function goFlowStep(step) {
+    if (!document.getElementById("panelDetail")?.hidden && !confirmLeaveDetail()) return;
+    if (step === 1) switchTab("students");
+    else if (step === 2) {
+      setWriteMode("class");
+      switchTab("write");
+      loadVolumeLimits().catch(() => {});
+    } else switchTab("review");
+    window.scrollTo({ top: 0 });
+  }
+
+  document.getElementById("flowScope")?.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-scope]");
+    if (btn) setFlowScope(btn.dataset.scope);
+  });
+  document.querySelectorAll(".flow-step").forEach((btn) => {
+    btn.addEventListener("click", () => goFlowStep(Number(btn.dataset.flow)));
   });
 
   // ── 수행평가 입력 (사상가 SNS 만들기) ─────────────────────
@@ -3430,6 +3558,7 @@
       });
       localStorage.setItem("sgb_assess_subject", subject);
       assess.students = result.students || [];
+      setFlowStudents(mergeStudentsWithDrafts(assess.students));
       const log = document.getElementById("assessErrors");
       if (result.errors?.length) {
         log.textContent = result.errors.join("\n");
@@ -3457,6 +3586,7 @@
     assess.classNum = classNum;
     sessionStorage.setItem("sgb_assess_class", `${grade}-${classNum}`);
     assessRender();
+    if (classNum && flowScope && flowScope !== `${grade}-${classNum}`) setFlowScope(`${grade}-${classNum}`);
   }
 
   async function assessOpen() {
@@ -3478,7 +3608,7 @@
       subjectInput.value = localStorage.getItem("sgb_assess_subject") || common;
     }
     if (!assess.loaded) {
-      const [grade, classNum] = (sessionStorage.getItem("sgb_assess_class") || "").split("-").map(Number);
+      const [grade, classNum] = (flowScope || sessionStorage.getItem("sgb_assess_class") || "").split("-").map(Number);
       if (grade && classNum) {
         assess.grade = grade;
         assess.classNum = classNum;
@@ -3559,6 +3689,8 @@
     document.getElementById("assessSaveBtn").addEventListener("click", () => assessSave());
     document.getElementById("assessRunBtn").addEventListener("click", async () => {
       if (assess.dirty && !(await assessSave())) return;
+      if (assess.classNum) setFlowScope(`${assess.grade}-${assess.classNum}`, { refresh: false });
+      loadReviewList();
       const input = document.querySelector('input[name="writeSection"][value="세특"]');
       if (input) {
         input.checked = true;
@@ -4095,14 +4227,10 @@
   }
 
   function setWriteMode(mode) {
-    document.querySelectorAll("[data-write-mode]").forEach((btn) => {
-      const on = btn.dataset.writeMode === mode;
-      btn.classList.toggle("active", on);
-      btn.setAttribute("aria-selected", String(on));
-    });
     document.getElementById("writeSingle").hidden = mode !== "single";
     document.getElementById("writeClass").hidden = mode !== "class";
     sessionStorage.setItem("sgb_write_mode", mode);
+    updateNavActive();
     if (currentTab === "write") syncHash();
   }
 
@@ -4119,14 +4247,18 @@
     if (!el) return;
     let people = 0;
     let items = 0;
-    for (const student of students || []) {
+    for (const student of (students || []).filter(inFlowScope)) {
       if (student.status === "done") continue;
       const pending = pendingItems(student);
       if (!pending.length) continue;
       people += 1;
       items += pending.length;
     }
-    el.textContent = people ? `작성할 학생 ${people}명 · 항목 ${items}개` : "남은 작성 항목이 없습니다.";
+    const scopeLabel = flowScopeLabel();
+    const prefix = scopeLabel ? `${scopeLabel} · ` : "";
+    el.textContent = people
+      ? `${prefix}작성할 학생 ${people}명 · 항목 ${items}개`
+      : `${prefix}남은 작성 항목이 없습니다.`;
     const runBtn = document.getElementById("runBatchBtn");
     if (runBtn) runBtn.disabled = !people;
   }

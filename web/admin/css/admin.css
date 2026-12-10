@@ -3327,3 +3327,190 @@ html[data-theme="dark"] .admin-issue-list li.is-ok {
     transition: none;
   }
 }
+
+/* 작업 순서 메뉴와 단계 표시 */
+.admin-nav-label {
+  margin: 14px 12px 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted, var(--text-secondary));
+}
+
+.admin-nav-label:first-child {
+  margin-top: 0;
+}
+
+.admin-nav-group {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 10px 12px 4px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.admin-nav-step {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-tab.active .admin-nav-step {
+  background: var(--blue);
+  color: #fff;
+}
+
+.admin-sidenav .admin-tab.admin-nav-sub {
+  padding: 7px 12px;
+  font-size: 0.875rem;
+}
+
+.flow-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 16px;
+}
+
+.flow-steps {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flow-steps li {
+  display: flex;
+  align-items: center;
+}
+
+.flow-steps li + li::before {
+  content: "";
+  width: 18px;
+  height: 1px;
+  margin-right: 4px;
+  background: var(--border);
+}
+
+.flow-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px 0 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted, var(--text-secondary));
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: background 0.15s var(--ease-out), transform 0.12s var(--ease-out);
+}
+
+.flow-step:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+.flow-step:active {
+  transform: scale(0.97);
+}
+
+.flow-num {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.flow-name {
+  font-weight: 600;
+}
+
+.flow-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.flow-step.active {
+  border-color: var(--border);
+  background: var(--card);
+  color: var(--text);
+}
+
+.flow-step.active .flow-num {
+  background: var(--blue);
+  color: #fff;
+}
+
+.flow-scope {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.flow-scope[hidden] {
+  display: none;
+}
+
+.flow-chip {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s var(--ease-out), border-color 0.15s var(--ease-out), transform 0.12s var(--ease-out);
+}
+
+.flow-chip:active {
+  transform: scale(0.97);
+}
+
+.flow-chip.active {
+  border-color: var(--blue);
+  background: var(--blue-light);
+  color: var(--blue);
+}
+
+@media (max-width: 960px) {
+  .admin-nav-label,
+  .admin-nav-group {
+    display: none;
+  }
+
+  .admin-sidenav .admin-tab.admin-nav-sub {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 560px) {
+  .flow-count {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-step,
+  .flow-chip {
+    transition: none;
+  }
+}

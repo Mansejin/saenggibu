@@ -104,6 +104,8 @@ class RunRequest(BaseModel):
     status: str = "pending"
     sections: list[str] | None = None
     all_targets: bool = False
+    grade: int | None = None
+    class_num: int | None = None
     limit: int | None = None
     drafts: list[RunDraftItem] = Field(default_factory=list)
     target_bytes: int | None = None
@@ -900,6 +902,8 @@ def api_run_async(
         job = create_run_job(
             all_targets=True,
             student_id=payload.student_id,
+            grade=payload.grade,
+            class_num=payload.class_num,
             limit=payload.limit,
             drafts=_run_draft_payload(payload.drafts),
             options=_write_options(payload),
@@ -912,6 +916,8 @@ def api_run_async(
         job = create_run_job(
             sections=payload.sections or ["행발"],
             student_id=payload.student_id,
+            grade=payload.grade,
+            class_num=payload.class_num,
             limit=payload.limit,
             drafts=_run_draft_payload(payload.drafts),
             options=_write_options(payload),

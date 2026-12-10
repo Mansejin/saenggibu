@@ -38,6 +38,8 @@ class RunJob:
     section: str = ""
     all_targets: bool = False
     student_id: str | None = None
+    grade: int | None = None
+    class_num: int | None = None
     limit: int | None = None
     total: int = 0
     processed: int = 0
@@ -103,6 +105,8 @@ def create_run_job(
     sections: list[str] | None = None,
     all_targets: bool = False,
     student_id: str | None = None,
+    grade: int | None = None,
+    class_num: int | None = None,
     limit: int | None = None,
     drafts: list[dict[str, Any]] | None = None,
     options: dict[str, Any] | None = None,
@@ -117,6 +121,8 @@ def create_run_job(
         section=section,
         all_targets=all_targets,
         student_id=student_id,
+        grade=grade,
+        class_num=class_num,
         limit=limit,
         drafts=drafts or [],
         options=options or {},
@@ -260,6 +266,9 @@ def _plan_tasks(job: RunJob) -> list[list[str]]:
         return [[student.id, job.section]]
 
     students = apply_run_drafts(list_students(), draft_map)
+    if job.grade and job.class_num:
+        # 한 반만 작성
+        students = [s for s in students if s.grade == job.grade and s.class_num == job.class_num]
     if job.all_targets:
         students = students_with_any_pending(students)
         if job.limit:
