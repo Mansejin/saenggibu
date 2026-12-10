@@ -534,3 +534,27 @@
     display: none;
   }
 }
+
+/* 본문 문단 규칙(.guide-section p)이 화면 예시 안의 글자를 덮어쓰지 않게 */
+.guide-section .guide-ui-demo-label {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--text-tertiary);
+}
+
+.guide-section .guide-ui-demo-inner .admin-nav-label {
+  margin: 14px 12px 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.guide-section .guide-ui-demo-inner .admin-nav-label:first-child {
+  margin-top: 0;
+}
+
+.guide-section .guide-ui-demo-inner .admin-issue-list {
+  padding-left: 0;
+  margin-bottom: 0;
+}
