@@ -3703,7 +3703,13 @@
         .filter((s) => s.grade === assess.grade && s.class_num === assess.classNum)
         .map((s) => [String(s.number), s])
     );
+    const alive = new Set(assess.students.map((s) => s.id));
     document.querySelectorAll("#assessRows tr").forEach((tr) => {
+      // 행을 모두 비워 지워진 학생
+      if (tr.dataset.studentId && !alive.has(tr.dataset.studentId)) {
+        tr.dataset.studentId = "";
+        tr.querySelector(".assess-del-cell").innerHTML = "";
+      }
       if (tr.dataset.studentId) return;
       const saved = ids.get(tr.querySelector('[data-col="number"]').value.trim());
       if (!saved) return;

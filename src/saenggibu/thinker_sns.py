@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from .models import StudentInput
-from .student_store import add_student, list_students, save_student
+from .student_store import add_student, delete_student, list_students, save_student
 
 KEY = "thinker_sns"
 FIELDS = ("thinker", "evaluation", "follow", "follow_thinker", "reason")
@@ -93,6 +93,22 @@ def _to_int(value: Any) -> int:
         return 0
 
 
+def _has_content(student: StudentInput) -> bool:
+    """이름 말고 남은 메모나 작성본이 있는가."""
+    if any(student.generated.values()):
+        return True
+    if str(student.notes.get("행발") or student.notes.get("행발_notes") or "").strip():
+        return True
+    if any(str(value or "").strip() for value in student.changche.values()):
+        return True
+    for info in student.subjects.values():
+        if any(str(info.get(key) or "").strip() for key in (*MEMO_FIELDS, "notes")):
+            return True
+        if has_data(info.get(KEY) or {}):
+            return True
+    return False
+
+
 def save_rows(subject: str, grade: int, class_num: int, rows: list[dict[str, Any]]) -> dict[str, Any]:
     subject = subject.strip()
     subject_cols = (*FIELDS, *MEMO_FIELDS)
@@ -112,6 +128,7 @@ def save_rows(subject: str, grade: int, class_num: int, rows: list[dict[str, Any
     updated: list[str] = []
     errors: list[str] = []
     seen_numbers: set[int] = set()
+    deleted: list[str] = []
 
     for index, row in enumerate(rows, start=1):
         name = str(row.get("name") or "").strip()
@@ -191,6 +208,19 @@ def save_rows(subject: str, grade: int, class_num: int, rows: list[dict[str, Any
         if targets or is_new:
             student.notes["write_targets"] = [*targets, *(s for s in wanted if s not in targets)]
 
+        # 등록된 학생의 행을 이름까지 모두 비우면 그 학생을 지운다.
+        if not is_new and student_id and not name and not has_values:
+            if _has_content(student):
+                save_student(student)
+                updated.append(student.id)
+                errors.append(
+                    f"{number}번 {student.name}: 다른 탭이나 작성본에 내용이 있어 지우지 않았습니다. 행 끝의 ×로 삭제하세요."
+                )
+            else:
+                delete_student(student.id)
+                deleted.append(student.id)
+            continue
+
         if is_new:
             saved = add_student(student)
             created.append(saved.id)
@@ -203,6 +233,7 @@ def save_rows(subject: str, grade: int, class_num: int, rows: list[dict[str, Any
         "created": len(created),
         "updated": len(updated),
         "errors": errors,
+        "deleted": len(deleted),
         "created_ids": created,
         "updated_ids": updated,
     }

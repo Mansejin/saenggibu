@@ -104,6 +104,23 @@ def test_subject_required_for_subject_columns(store: Path) -> None:
         thinker_sns.save_rows("", 2, 3, [ROW])
 
 
+def test_cleared_row_deletes_student(store: Path) -> None:
+    thinker_sns.save_rows("", 2, 3, [{"number": 1, "name": "김민수", "haengbal": ""}, {"number": 2, "name": "이서연", "haengbal": "성실함"}])
+    one, two = sorted(student_store.list_students(), key=lambda s: s.number)
+    # 1번은 이름만 있던 학생, 2번은 행발이 있지만 세특 표에서 비운다.
+    result = thinker_sns.save_rows(
+        "윤사",
+        2,
+        3,
+        [
+            {"student_id": one.id, "number": 1, "name": "", "career": "", "topic": "", "content": ""},
+            {"student_id": two.id, "number": 2, "name": "", "career": "", "topic": "", "content": ""},
+        ],
+    )
+    assert result["deleted"] == 1 and len(result["errors"]) == 1
+    assert [s.name for s in student_store.list_students()] == ["이서연"]
+
+
 def test_preserve_keeps_assessment() -> None:
     existing = {"윤사": {"content": "a", "thinker_sns": {"thinker": "칸트"}}}
     merged = thinker_sns.preserve(existing, {"윤사": {"content": "b"}})
