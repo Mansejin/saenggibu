@@ -3599,7 +3599,7 @@
     });
     tbody.innerHTML = rows.map(assessRowHtml).join("");
     const last = rows.length ? rows[rows.length - 1].number : 0;
-    assessAddRows(rows.length ? 3 : 30, last + 1);
+    assessAddRows(Math.max(3, 30 - last), last + 1);
     requestAnimationFrame(() => tbody.querySelectorAll("textarea").forEach(assessGrow));
 
     // 반 고르기
