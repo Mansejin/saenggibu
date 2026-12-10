@@ -3738,3 +3738,14 @@ html[data-theme="dark"] .admin-issue-list li.is-ok {
 .assess-class-pick {
   gap: 6px;
 }
+
+.assess-setup .admin-grade-btn:hover {
+  border-color: var(--blue);
+  color: var(--text);
+}
+
+.assess-setup .admin-grade-btn.active {
+  border-color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 14%, var(--card));
+  color: var(--blue);
+}
