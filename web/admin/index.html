@@ -19,7 +19,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233182f6'/%3E%3Cpath d='M9 10h14M9 16h14M9 22h9' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <link rel="stylesheet" href="/admin-static/css/style.css?v=20261209a">
-  <link rel="stylesheet" href="/admin-static/css/admin.css?v=20261210h">
+  <link rel="stylesheet" href="/admin-static/css/admin.css?v=20261210j">
 </head>
 <body data-api-base="" data-assets-base="/admin-static">
   <div class="page admin-page admin-page--app">
@@ -97,7 +97,7 @@
           <li><button type="button" class="flow-step" data-flow="3"><span class="flow-num">3</span><span class="flow-name">검토</span><span class="flow-count" id="flowCount3"></span></button></li>
         </ol>
       </div>
-      <div id="panelWrite" class="admin-panel">
+      <div id="panelWrite" class="admin-panel" hidden>
         <div id="writeSingle" class="admin-write-grid">
           <form id="singleForm" class="admin-card admin-single-form" autocomplete="off">
             <span class="admin-field-label">종류</span>
@@ -488,13 +488,7 @@
             </div>
             <div class="admin-field assess-class-field">
               <span class="admin-field-label">반</span>
-              <div class="assess-class-row">
-                <div id="assessClassPick" class="assess-class-pick"></div>
-                <form id="assessNewClassForm" class="assess-new-class">
-                  <input id="assessNewClass" inputmode="numeric" placeholder="새 반" aria-label="새 반 번호">
-                  <button class="admin-btn secondary admin-btn-sm" type="submit">열기</button>
-                </form>
-              </div>
+              <div id="assessClassPick" class="assess-class-pick" role="group" aria-label="반"></div>
             </div>
           </div>
           <p id="assessSummary" class="admin-muted admin-class-summary"></p>
@@ -509,20 +503,19 @@
           <div class="assess-actions">
             <button id="assessAddRowBtn" class="admin-btn secondary admin-btn-sm" type="button">행 추가</button>
             <span id="assessStatus" class="admin-muted" role="status"></span>
-            <button id="assessSaveBtn" class="admin-btn secondary" type="button" disabled>저장</button>
             <button id="assessRunBtn" class="admin-btn" type="button">이 반 세특 작성</button>
           </div>
           <ul class="admin-guide-tips assess-tips">
             <li>엑셀에서 여러 칸을 복사해 붙여 넣으면 칸에 맞춰 들어갑니다.</li>
-            <li>Enter는 아래 칸, Tab은 옆 칸으로 이동합니다. Ctrl+S로 저장합니다.</li>
+            <li>Enter는 아래 칸, Tab은 옆 칸으로 이동합니다. 적는 대로 자동 저장됩니다.</li>
             <li>행 끝의 ×로 학생을 삭제합니다.</li>
+            <li>엑셀 파일은 세특·수행평가·행발·창체 시트로 나뉘어 있고, 고쳐서 다시 불러올 수 있습니다.</li>
             <li>수행평가는 세특 분량의 40%쯤으로 쓰고, 나머지는 세특 탭의 활동 내용으로 씁니다.</li>
           </ul>
           <details class="assess-excel">
             <summary>엑셀 파일</summary>
             <div class="admin-registry-actions">
               <button id="exportStudentsRegistryXlsxBtn" class="admin-btn secondary admin-btn-sm" type="button">엑셀 내보내기</button>
-              <button id="exportStudentsTsvBtn" class="admin-btn secondary admin-btn-sm" type="button">TSV 내보내기</button>
             </div>
             <form id="importStudentsForm" class="admin-registry-import">
               <input id="studentsFile" aria-label="학생 파일" class="admin-file-input" type="file" accept=".tsv,.csv,.xlsx,text/tab-separated-values,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
@@ -657,7 +650,7 @@
   <div id="importStudentsModal" class="admin-guide-backdrop" hidden role="dialog" aria-labelledby="importStudentsTitle" aria-modal="true">
     <div class="admin-guide-card admin-import-card">
       <div class="admin-guide-header">
-        <h2 id="importStudentsTitle">학생 목록 가져오기</h2>
+        <h2 id="importStudentsTitle">엑셀 불러오기</h2>
         <button id="importStudentsCloseBtn" class="admin-guide-close" type="button" aria-label="닫기">×</button>
       </div>
       <p id="importStudentsSummary" class="admin-muted"></p>
@@ -740,6 +733,6 @@
   </div>
   <div id="toast" class="toast"></div>
   <script src="/admin-static/js/theme.js?v=20260703"></script>
-  <script src="/admin-static/js/admin.js?v=20261210h"></script>
+  <script src="/admin-static/js/admin.js?v=20261210j"></script>
 </body>
 </html>

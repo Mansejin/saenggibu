@@ -199,4 +199,10 @@ def save_rows(subject: str, grade: int, class_num: int, rows: list[dict[str, Any
             save_student(student)
             updated.append(student.id)
 
-    return {"created": len(created), "updated": len(updated), "errors": errors}
+    return {
+        "created": len(created),
+        "updated": len(updated),
+        "errors": errors,
+        "created_ids": created,
+        "updated_ids": updated,
+    }

@@ -39,7 +39,7 @@ from src.saenggibu.baze_gateway import credit_status
 from src.saenggibu.config import get_gemini_model_pro
 from src.saenggibu.model_setting import MODEL_CHOICES, set_selected_model
 from src.saenggibu.usage import usage_summary
-from src.saenggibu import thinker_sns
+from src.saenggibu import sheet_book, thinker_sns
 from src.saenggibu.write_sections import normalize_write_sections
 from src.saenggibu.student_store import (
     add_student,
@@ -532,7 +532,7 @@ def _build_registry_xlsx_response(students: list[StudentInput]) -> Response:
     from datetime import datetime, timezone
 
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d")
-    content = export_students_registry_xlsx(students)
+    content = sheet_book.export_xlsx(students)
     filename = f"students_{stamp}.xlsx"
     return Response(
         content=content,
@@ -745,6 +745,8 @@ async def api_students_import_preview(
         tmp.write(content)
         tmp_path = Path(tmp.name)
     try:
+        if sheet_book.is_sheet_book(tmp_path):
+            return sheet_book.preview(tmp_path)
         return preview_students_import(tmp_path)
     except ValueError as exc:
         logger.warning("students import preview failed: %s (%s)", file.filename, exc)
@@ -776,6 +778,8 @@ async def api_students_import(
         tmp.write(content)
         tmp_path = Path(tmp.name)
     try:
+        if sheet_book.is_sheet_book(tmp_path):
+            return sheet_book.import_book(tmp_path)
         return import_students_registry(tmp_path, mode=mode)
     except ValueError as exc:
         logger.warning("students import failed: %s (%s)", file.filename, exc)

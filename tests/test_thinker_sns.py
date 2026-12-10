@@ -45,7 +45,7 @@ def test_prompt_block_empty() -> None:
 
 def test_save_rows_creates_then_updates(store: Path) -> None:
     first = thinker_sns.save_rows("윤리와 사상", 2, 3, [ROW])
-    assert first == {"created": 1, "updated": 0, "errors": []}
+    assert (first["created"], first["updated"], first["errors"]) == (1, 0, [])
     student = student_store.list_students()[0]
     assert student.subjects["윤리와 사상"]["thinker_sns"]["follow"] == "언팔로우"
     assert student.notes["write_targets"] == ["세특"]

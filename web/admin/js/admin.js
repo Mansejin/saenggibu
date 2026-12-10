@@ -2093,7 +2093,11 @@
     const errorText = (preview.errors || []).length
       ? ` · 오류 ${preview.errors.length}행`
       : "";
-    summary.textContent = `총 ${preview.total}행 · 신규 ${preview.new_count}명 · 중복 ${preview.duplicate_count}명${errorText}`;
+    summary.textContent = preview.sheet_book
+      ? `학생 ${preview.total}명 · 새 학생 ${preview.new_count}명 · 기존 ${preview.duplicate_count}명은 파일 내용으로 바뀝니다${errorText}`
+      : `총 ${preview.total}행 · 신규 ${preview.new_count}명 · 중복 ${preview.duplicate_count}명${errorText}`;
+    const modeBox = modal.querySelector(".admin-import-mode");
+    if (modeBox) modeBox.hidden = Boolean(preview.sheet_book);
 
     if (duplicatesBox) {
       const duplicates = preview.duplicates || [];
@@ -3471,6 +3475,8 @@
   };
   const ASSESS_LONG = new Set(["evaluation", "reason", "content", "topic", "haengbal", "jayul", "dongari", "jinro"]);
   const DEFAULT_SUBJECT = "윤리와사상";
+  const ASSESS_CLASS_COUNT = 12;
+  const ASSESS_SAVE_DELAY = 900;
   const assess = {
     students: [],
     grade: 2,
@@ -3508,12 +3514,19 @@
     return Boolean(info.content || info.notes || info.topic);
   }
 
+  function assessStatus(text) {
+    const status = document.getElementById("assessStatus");
+    if (status) status.textContent = text;
+  }
+
+  // 입력하면 잠시 뒤 서버에 저장한다 (화면은 다시 그리지 않는다).
   function assessSetDirty(dirty) {
     assess.dirty = dirty;
-    const status = document.getElementById("assessStatus");
-    if (status) status.textContent = dirty ? "저장하지 않은 변경이 있습니다" : "";
-    const saveBtn = document.getElementById("assessSaveBtn");
-    if (saveBtn) saveBtn.disabled = !dirty;
+    clearTimeout(assess.timer);
+    if (!dirty) return;
+    assess.rev = (assess.rev || 0) + 1;
+    assessStatus("입력 중…");
+    assess.timer = setTimeout(() => assessSave({ silent: true }), ASSESS_SAVE_DELAY);
   }
 
   function assessRowHtml(row = {}) {
@@ -3564,6 +3577,36 @@
     return last;
   }
 
+  function assessRenderPick() {
+    const subject = assessSubject();
+    // 반 고르기
+    const classes = new Map();
+    for (const s of assess.students) {
+      if (s.grade !== assess.grade) continue;
+      const item = classes.get(s.class_num) || { total: 0, filled: 0 };
+      item.total += 1;
+      if (assessFilled(s, subject)) item.filled += 1;
+      classes.set(s.class_num, item);
+    }
+    const lastClass = Math.max(ASSESS_CLASS_COUNT, assess.classNum, ...classes.keys());
+    const pick = document.getElementById("assessClassPick");
+    pick.innerHTML = Array.from({ length: lastClass }, (_, i) => i + 1)
+      .map((num) => {
+        const item = classes.get(num);
+        const on = num === assess.classNum;
+        const count = item ? ` <span>${item.filled}/${item.total}</span>` : "";
+        return `<button type="button" class="assess-class${on ? " active" : ""}${item ? "" : " is-empty"}" data-class="${num}" aria-pressed="${on}" aria-label="${num}반">${num}${count}</button>`;
+      })
+      .join("");
+    document.querySelectorAll("#assessGradePick .admin-grade-btn").forEach((btn) => {
+      btn.classList.toggle("active", Number(btn.dataset.grade) === assess.grade);
+    });
+    const current = classes.get(assess.classNum) || { total: 0, filled: 0 };
+    document.getElementById("assessSummary").textContent = assess.classNum
+      ? `${assess.grade}학년 ${assess.classNum}반 · 입력 ${current.filled}/${current.total}명`
+      : "반을 고르세요.";
+  }
+
   function assessRender() {
     const subject = assessSubject();
     const tbody = document.getElementById("assessRows");
@@ -3609,28 +3652,7 @@
     assessAddRows(Math.max(3, 30 - last), last + 1);
     requestAnimationFrame(() => tbody.querySelectorAll("textarea").forEach(assessGrow));
 
-    // 반 고르기
-    const classes = new Map();
-    for (const s of assess.students) {
-      if (s.grade !== assess.grade) continue;
-      const item = classes.get(s.class_num) || { total: 0, filled: 0 };
-      item.total += 1;
-      if (assessFilled(s, subject)) item.filled += 1;
-      classes.set(s.class_num, item);
-    }
-    if (assess.classNum && !classes.has(assess.classNum)) classes.set(assess.classNum, { total: 0, filled: 0 });
-    const pick = document.getElementById("assessClassPick");
-    pick.innerHTML = [...classes.keys()]
-      .sort((a, b) => a - b)
-      .map((num) => {
-        const item = classes.get(num);
-        const on = num === assess.classNum;
-        return `<button type="button" class="assess-class${on ? " active" : ""}" data-class="${num}" aria-pressed="${on}">${num}반 <span>${item.filled}/${item.total}</span></button>`;
-      })
-      .join("");
-    document.querySelectorAll("#assessGradePick .admin-grade-btn").forEach((btn) => {
-      btn.classList.toggle("active", Number(btn.dataset.grade) === assess.grade);
-    });
+    assessRenderPick();
 
     const thinkers = new Set();
     for (const s of assess.students) {
@@ -3645,10 +3667,6 @@
       .map((name) => `<option value="${escapeHtml(name)}"></option>`)
       .join("");
 
-    const current = classes.get(assess.classNum) || { total: 0, filled: 0 };
-    document.getElementById("assessSummary").textContent = assess.classNum
-      ? `${assess.grade}학년 ${assess.classNum}반 · 입력 ${current.filled}/${current.total}명`
-      : "반을 고르거나 새 반 번호를 넣으세요.";
     document.getElementById("assessGridWrap").hidden = !assess.classNum;
     assessSetDirty(false);
   }
@@ -3669,16 +3687,41 @@
     return rows;
   }
 
-  async function assessSave() {
+  async function assessSave(opts = {}) {
+    clearTimeout(assess.timer);
+    if (assess.saving) await assess.saving;
     if (!assess.dirty) return true;
+    assess.saving = assessSaveNow(opts).finally(() => {
+      assess.saving = null;
+    });
+    return assess.saving;
+  }
+
+  function assessAdoptSaved() {
+    const ids = new Map(
+      assess.students
+        .filter((s) => s.grade === assess.grade && s.class_num === assess.classNum)
+        .map((s) => [String(s.number), s])
+    );
+    document.querySelectorAll("#assessRows tr").forEach((tr) => {
+      if (tr.dataset.studentId) return;
+      const saved = ids.get(tr.querySelector('[data-col="number"]').value.trim());
+      if (!saved) return;
+      tr.dataset.studentId = saved.id;
+      tr.querySelector(".assess-del-cell").innerHTML =
+        `<button type="button" class="assess-del" aria-label="${escapeHtml(saved.name)} 학생 삭제" title="학생 삭제">×</button>`;
+    });
+  }
+
+  async function assessSaveNow(opts) {
+    const rev = assess.rev;
     const subject = ASSESS_VIEWS[assess.view].noSubject ? "" : assessSubject();
     if (!subject && !ASSESS_VIEWS[assess.view].noSubject) {
       showToast("과목명을 입력하세요.");
       document.getElementById("assessSubject")?.focus();
       return false;
     }
-    const saveBtn = document.getElementById("assessSaveBtn");
-    saveBtn.disabled = true;
+    assessStatus("저장 중…");
     try {
       const result = await api("/api/assessments/thinker-sns", {
         method: "PUT",
@@ -3691,19 +3734,32 @@
       if (result.errors?.length) {
         log.textContent = result.errors.join("\n");
         log.hidden = false;
-        showToast(`저장했지만 ${result.errors.length}행은 건너뜀`);
-        assessSetDirty(true);
+        assessAdoptSaved();
+        assessRenderPick();
+        assessStatus(`${result.errors.length}행은 저장되지 않았습니다`);
+        if (!opts.silent) showToast(`${result.errors.length}행은 저장되지 않았습니다`);
         return false;
       }
       log.hidden = true;
+      renderClassPendingSummary(mergeStudentsWithDrafts(assess.students));
+      if (opts.silent) {
+        assessAdoptSaved();
+        assessRenderPick();
+        if (assess.rev === rev) {
+          assess.dirty = false;
+          assessStatus("저장됨");
+        } else {
+          assess.timer = setTimeout(() => assessSave({ silent: true }), ASSESS_SAVE_DELAY);
+        }
+        return true;
+      }
+      assess.dirty = false;
       assessRender();
-      showToast(`저장됨 · 새 학생 ${result.created}명, 수정 ${result.updated}명`);
-      loadStudents();
-      loadReviewList();
+      assessStatus("저장됨");
       return true;
     } catch (error) {
+      assessStatus("저장하지 못했습니다");
       showToast(error.message);
-      saveBtn.disabled = false;
       return false;
     }
   }
@@ -3830,7 +3886,6 @@
       await deleteStudentsByIds([id], `「${label}」\n이 학생을 삭제할까요?\n메모·작성 결과가 모두 지워집니다.`);
     });
     document.getElementById("assessAddRowBtn").addEventListener("click", () => assessAddRows(5, assessLastNumber() + 1));
-    document.getElementById("assessSaveBtn").addEventListener("click", () => assessSave());
     document.getElementById("assessRunBtn").addEventListener("click", async () => {
       if (assess.dirty && !(await assessSave())) return;
       if (assess.classNum) setFlowScope(`${assess.grade}-${assess.classNum}`, { refresh: false });
@@ -3859,17 +3914,6 @@
         .sort((a, b) => a - b)[0];
       assessSwitchClass(grade, first || 0);
     });
-    document.getElementById("assessNewClassForm").addEventListener("submit", (event) => {
-      event.preventDefault();
-      const input = document.getElementById("assessNewClass");
-      const num = Number(input.value);
-      if (!Number.isInteger(num) || num <= 0) {
-        showToast("반 번호를 숫자로 넣으세요.");
-        return;
-      }
-      input.value = "";
-      assessSwitchClass(assess.grade, num);
-    });
     document.getElementById("assessSubject").addEventListener("change", () => {
       // 입력 중이면 적은 내용을 그대로 두고 새 과목명으로 저장한다.
       if (!assess.dirty) assessRender();
@@ -3877,7 +3921,7 @@
     document.addEventListener("keydown", (event) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s" && currentTab === "assess") {
         event.preventDefault();
-        assessSave();
+        assessSave({ silent: true });
       }
     });
     window.addEventListener("beforeunload", (event) => {

@@ -3661,3 +3661,17 @@ html[data-theme="dark"] .admin-issue-list li.is-ok {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.assess-class.is-empty {
+  min-width: 40px;
+  justify-content: center;
+  color: var(--text-secondary);
+}
+
+.assess-setup {
+  align-items: flex-start;
+}
+
+.admin-import-mode[hidden] {
+  display: none;
+}
