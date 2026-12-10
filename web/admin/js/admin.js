@@ -1196,6 +1196,7 @@
   });
 
   function switchTab(name) {
+    if (name === "students") name = "assess";
     currentTab = name;
     updateNavActive();
     document.querySelectorAll(".admin-panel").forEach((panel) => {
@@ -1828,6 +1829,7 @@
   }
 
   async function loadStudents() {
+    if (currentTab === "assess" && typeof assessOpen === "function") assessOpen();
     const tbody = document.getElementById("studentsTableBody");
     const toolbar = document.getElementById("studentsBulkActions");
     if (!tbody) return;
@@ -3533,6 +3535,11 @@
             : "";
       return `<td><input class="assess-cell${col === "number" ? " assess-num" : ""}" data-col="${col}"${extra} aria-label="${label}" value="${text(col)}"></td>`;
     });
+    cells.push(
+      row.student_id
+        ? `<td class="assess-del-cell"><button type="button" class="assess-del" aria-label="${escapeHtml(row.name || "")} 학생 삭제" title="학생 삭제">×</button></td>`
+        : `<td class="assess-del-cell"></td>`
+    );
     return `<tr data-student-id="${escapeHtml(row.student_id || "")}">${cells.join("")}</tr>`;
   }
 
@@ -3590,7 +3597,7 @@
     ];
     document.getElementById("assessHead").innerHTML = `<tr>${ASSESS_VIEWS[assess.view].head
       .map(([label, cls]) => `<th${cls ? ` class="${cls}"` : ""}>${label}</th>`)
-      .join("")}</tr>`;
+      .join("")}<th class="assess-col-del"><span class="sr-only">삭제</span></th></tr>`;
     document.querySelector(".assess-grid").dataset.view = assess.view;
     document.querySelectorAll("#assessViewTabs [data-view]").forEach((btn) => {
       const on = btn.dataset.view === assess.view;
@@ -3812,6 +3819,15 @@
       assess.view = btn.dataset.view;
       sessionStorage.setItem("sgb_assess_view", assess.view);
       assessRender();
+    });
+    document.getElementById("assessRows").addEventListener("click", async (event) => {
+      const btn = event.target.closest(".assess-del");
+      if (!btn) return;
+      const tr = btn.closest("tr");
+      const id = tr.dataset.studentId;
+      const label = `${tr.querySelector('[data-col="number"]').value}번 ${tr.querySelector('[data-col="name"]').value}`;
+      if (assess.dirty && !(await assessSave())) return;
+      await deleteStudentsByIds([id], `「${label}」\n이 학생을 삭제할까요?\n메모·작성 결과가 모두 지워집니다.`);
     });
     document.getElementById("assessAddRowBtn").addEventListener("click", () => assessAddRows(5, assessLastNumber() + 1));
     document.getElementById("assessSaveBtn").addEventListener("click", () => assessSave());

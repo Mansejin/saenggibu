@@ -3596,3 +3596,68 @@ html[data-theme="dark"] .admin-issue-list li.is-ok {
   width: fit-content;
   max-width: 100%;
 }
+
+.assess-col-del { width: 36px; }
+
+.assess-del-cell {
+  text-align: center;
+  vertical-align: middle;
+}
+
+.assess-del {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s var(--ease-out), background 0.12s var(--ease-out);
+}
+
+.assess-grid tr:hover .assess-del,
+.assess-del:focus-visible {
+  opacity: 1;
+}
+
+.assess-del:hover {
+  background: color-mix(in srgb, #e5484d 12%, transparent);
+  color: #e5484d;
+}
+
+@media (hover: none) {
+  .assess-del { opacity: 1; }
+}
+
+.assess-excel {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.assess-excel summary {
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.assess-excel .admin-registry-actions {
+  margin: 12px 0;
+}
+
+.assess-excel .admin-registry-import {
+  margin-bottom: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

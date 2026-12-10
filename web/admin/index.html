@@ -19,7 +19,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233182f6'/%3E%3Cpath d='M9 10h14M9 16h14M9 22h9' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <link rel="stylesheet" href="/admin-static/css/style.css?v=20261209a">
-  <link rel="stylesheet" href="/admin-static/css/admin.css?v=20261210g">
+  <link rel="stylesheet" href="/admin-static/css/admin.css?v=20261210h">
 </head>
 <body data-api-base="" data-assets-base="/admin-static">
   <div class="page admin-page admin-page--app">
@@ -63,11 +63,7 @@
         <nav class="admin-sidenav" aria-label="메뉴">
           <div class="admin-tabs admin-sidenav-list">
             <p class="admin-nav-label">작업 순서</p>
-            <p class="admin-nav-group"><span class="admin-nav-step">1</span>입력</p>
-            <div class="admin-subnav">
-              <button class="admin-tab admin-nav-sub" data-tab="assess" type="button">입력 표</button>
-              <button class="admin-tab admin-nav-sub" data-tab="students" type="button">학생·메모</button>
-            </div>
+            <button class="admin-tab" data-tab="assess" type="button"><span class="admin-nav-step">1</span>입력</button>
             <button class="admin-tab" data-tab="write" data-mode="class" type="button"><span class="admin-nav-step">2</span>작성</button>
             <button class="admin-tab" data-tab="review" type="button"><span class="admin-nav-step">3</span>검토</button>
             <p class="admin-nav-label">도구</p>
@@ -437,18 +433,7 @@
         <div class="admin-card" style="margin-top:16px">
           <div class="admin-section-head">
             <h2>등록된 학생</h2>
-            <div class="admin-registry-actions">
-              <button id="exportStudentsTsvBtn" class="admin-btn secondary admin-btn-sm" type="button">TSV 내보내기</button>
-              <button id="exportStudentsRegistryXlsxBtn" class="admin-btn secondary admin-btn-sm" type="button">엑셀 내보내기</button>
-            </div>
           </div>
-          <form id="importStudentsForm" class="admin-registry-import">
-            <input id="studentsFile" aria-label="학생 파일" class="admin-file-input" type="file" accept=".tsv,.csv,.xlsx,text/tab-separated-values,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
-            <button class="admin-btn secondary admin-btn-sm" type="button" data-file-trigger="studentsFile">파일 선택</button>
-            <span class="admin-file-name" id="studentsFileName">tsv, csv, xlsx</span>
-            <button id="importStudentsBtn" class="admin-btn admin-btn-sm" type="submit">가져오기</button>
-          </form>
-          <pre id="studentsUploadLog" class="admin-output admin-upload-log" hidden></pre>
           <div id="studentsBulkActions" class="admin-samples-toolbar" hidden>
             <div class="admin-samples-toolbar-left">
               <span id="studentsCountBadge" class="admin-samples-count">0명</span>
@@ -530,8 +515,23 @@
           <ul class="admin-guide-tips assess-tips">
             <li>엑셀에서 여러 칸을 복사해 붙여 넣으면 칸에 맞춰 들어갑니다.</li>
             <li>Enter는 아래 칸, Tab은 옆 칸으로 이동합니다. Ctrl+S로 저장합니다.</li>
+            <li>행 끝의 ×로 학생을 삭제합니다.</li>
             <li>수행평가는 세특 분량의 40%쯤으로 쓰고, 나머지는 세특 탭의 활동 내용으로 씁니다.</li>
           </ul>
+          <details class="assess-excel">
+            <summary>엑셀 파일</summary>
+            <div class="admin-registry-actions">
+              <button id="exportStudentsRegistryXlsxBtn" class="admin-btn secondary admin-btn-sm" type="button">엑셀 내보내기</button>
+              <button id="exportStudentsTsvBtn" class="admin-btn secondary admin-btn-sm" type="button">TSV 내보내기</button>
+            </div>
+            <form id="importStudentsForm" class="admin-registry-import">
+              <input id="studentsFile" aria-label="학생 파일" class="admin-file-input" type="file" accept=".tsv,.csv,.xlsx,text/tab-separated-values,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+              <button class="admin-btn secondary admin-btn-sm" type="button" data-file-trigger="studentsFile">파일 선택</button>
+              <span class="admin-file-name" id="studentsFileName">tsv, csv, xlsx</span>
+              <button id="importStudentsBtn" class="admin-btn admin-btn-sm" type="submit">불러오기</button>
+            </form>
+            <pre id="studentsUploadLog" class="admin-output admin-upload-log" hidden></pre>
+          </details>
         </div>
       </div>
 
@@ -740,6 +740,6 @@
   </div>
   <div id="toast" class="toast"></div>
   <script src="/admin-static/js/theme.js?v=20260703"></script>
-  <script src="/admin-static/js/admin.js?v=20261210g"></script>
+  <script src="/admin-static/js/admin.js?v=20261210h"></script>
 </body>
 </html>
