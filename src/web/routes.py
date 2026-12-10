@@ -160,16 +160,24 @@ class ThinkerSnsRow(BaseModel):
     student_id: str = ""
     number: int | str = ""
     name: str = ""
-    thinker: str = ""
-    evaluation: str = ""
-    follow: str = ""
-    follow_thinker: str = ""
-    reason: str = ""
-    content: str = ""
+    # 보낸 칸만 고친다 (None = 그 표에 없는 칸)
+    thinker: str | None = None
+    evaluation: str | None = None
+    follow: str | None = None
+    follow_thinker: str | None = None
+    reason: str | None = None
+    career: str | None = None
+    assessment_type: str | None = None
+    topic: str | None = None
+    content: str | None = None
+    haengbal: str | None = None
+    jayul: str | None = None
+    dongari: str | None = None
+    jinro: str | None = None
 
 
 class ThinkerSnsSaveRequest(BaseModel):
-    subject: str
+    subject: str = ""
     grade: int
     class_num: int
     rows: list[ThinkerSnsRow] = []
@@ -706,7 +714,7 @@ def api_thinker_sns_save(payload: ThinkerSnsSaveRequest, _: AdminSession = Depen
             payload.subject,
             payload.grade,
             payload.class_num,
-            [row.model_dump() for row in payload.rows],
+            [row.model_dump(exclude_none=True) for row in payload.rows],
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

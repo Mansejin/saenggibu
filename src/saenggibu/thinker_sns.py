@@ -9,6 +9,9 @@ from .student_store import add_student, list_students, save_student
 
 KEY = "thinker_sns"
 FIELDS = ("thinker", "evaluation", "follow", "follow_thinker", "reason")
+MEMO_FIELDS = ("career", "assessment_type", "topic", "content")
+# 표의 칸 이름 → 창체 영역
+CHANGCHE_FIELDS = {"jayul": "자율", "dongari": "동아리", "jinro": "진로"}
 FOLLOW_CHOICES = ("팔로우", "언팔로우")
 # 세특 전체 분량에서 이 수행평가가 차지할 비중(%)
 SHARE_PERCENT = 40
@@ -92,7 +95,8 @@ def _to_int(value: Any) -> int:
 
 def save_rows(subject: str, grade: int, class_num: int, rows: list[dict[str, Any]]) -> dict[str, Any]:
     subject = subject.strip()
-    if not subject:
+    subject_cols = (*FIELDS, *MEMO_FIELDS)
+    if not subject and any(key in row for row in rows for key in subject_cols):
         raise ValueError("과목명을 입력하세요.")
     if grade <= 0 or class_num <= 0:
         raise ValueError("학년과 반을 고르세요.")
@@ -111,11 +115,19 @@ def save_rows(subject: str, grade: int, class_num: int, rows: list[dict[str, Any
 
     for index, row in enumerate(rows, start=1):
         name = str(row.get("name") or "").strip()
-        data = normalize(row)
         number = _to_int(row.get("number"))
         student_id = str(row.get("student_id") or "").strip()
-        content = str(row.get("content") or "").strip()
-        if not student_id and not name and not content and not has_data(data):
+        # 표에 있는 칸만 고친다: 세특 메모 표는 수행평가를, 수행평가 표는 진로·주제를 건드리지 않는다.
+        has_sns_cols = any(field in row for field in FIELDS)
+        data = normalize(row) if has_sns_cols else {}
+        memo = {key: str(row.get(key) or "").strip() for key in MEMO_FIELDS if key in row}
+        haengbal = str(row.get("haengbal") or "").strip() if "haengbal" in row else None
+        changche = {
+            section: str(row.get(key) or "").strip() for key, section in CHANGCHE_FIELDS.items() if key in row
+        }
+        has_subject_values = has_data(data) or any(memo.values())
+        has_values = has_subject_values or bool(haengbal) or any(changche.values())
+        if not student_id and not name and not has_values:
             continue
         if number <= 0:
             errors.append(f"{index}행: 번호를 숫자로 적어 주세요.")
@@ -136,7 +148,7 @@ def save_rows(subject: str, grade: int, class_num: int, rows: list[dict[str, Any
                 grade=grade,
                 class_num=class_num,
                 number=number,
-                notes={"행발": "", "keywords": [], "write_targets": ["세특"]},
+                notes={"행발": "", "keywords": [], "write_targets": []},
             )
             is_new = True
         else:
@@ -145,23 +157,39 @@ def save_rows(subject: str, grade: int, class_num: int, rows: list[dict[str, Any
                 student.name = name
             student.number = number
 
-        info = student.subjects.get(subject)
-        if info is None and (content or has_data(data)):
+        info = student.subjects.get(subject) if subject else None
+        if info is None and has_subject_values:
             info = {}
             student.subjects[subject] = info
-        if info is not None and "content" in row:
-            # 그 외 수업 활동 칸은 과목 메모의 활동 내용과 같은 값이다.
-            info["content"] = content
-            info["notes"] = content
-            info["activities"] = [content] if content else []
-        if has_data(data):
-            info[KEY] = data
-        elif info is not None:
-            info.pop(KEY, None)
-        if has_data(data) or content:
-            targets = student.notes.get("write_targets")
-            if isinstance(targets, list) and targets and "세특" not in targets:
-                student.notes["write_targets"] = [*targets, "세특"]
+        if info is not None:
+            for key, value in memo.items():
+                info[key] = value
+                if key == "content":
+                    # 활동 내용은 예전 형식(notes, activities)과 같은 값으로 맞춘다.
+                    info["notes"] = value
+                    info["activities"] = [value] if value else []
+            if has_sns_cols:
+                if has_data(data):
+                    info[KEY] = data
+                else:
+                    info.pop(KEY, None)
+        if haengbal is not None:
+            student.notes["행발"] = haengbal
+            student.notes.pop("행발_notes", None)
+        for section, value in changche.items():
+            student.changche[section] = value
+
+        # 값을 넣은 영역은 작성 항목에 넣는다.
+        wanted = []
+        if haengbal:
+            wanted.append("행발")
+        if has_subject_values:
+            wanted.append("세특")
+        wanted.extend(section for section, value in changche.items() if value)
+        targets = student.notes.get("write_targets")
+        targets = list(targets) if isinstance(targets, list) else []
+        if targets or is_new:
+            student.notes["write_targets"] = [*targets, *(s for s in wanted if s not in targets)]
 
         if is_new:
             saved = add_student(student)

@@ -3514,3 +3514,85 @@ html[data-theme="dark"] .admin-issue-list li.is-ok {
     transition: none;
   }
 }
+
+/* 본문을 화면 폭까지: 표 작업 공간 확보 (왼쪽 메뉴 폭은 그대로) */
+.admin-page.admin-page--app {
+  max-width: none;
+  padding-left: 28px;
+  padding-right: 28px;
+}
+
+.admin-page--app .admin-panel:not(#panelAssess) {
+  max-width: 1180px;
+}
+
+.assess-view-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+.assess-view {
+  min-height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted, var(--text-secondary));
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s var(--ease-out), transform 0.12s var(--ease-out);
+}
+
+.assess-view:active {
+  transform: scale(0.97);
+}
+
+.assess-view.active {
+  background: var(--card);
+  color: var(--blue);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.assess-col-mid { width: 150px; }
+.assess-col-wide { width: 22%; }
+
+.assess-grid[data-view="memo"] {
+  min-width: 900px;
+}
+
+.assess-grid-wrap {
+  max-height: calc(100vh - 330px);
+  min-height: 320px;
+}
+
+@media (max-width: 560px) {
+  .admin-page.admin-page--app {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}
+
+.assess-subject[hidden] {
+  display: none;
+}
+
+.assess-grid[data-view="haengbal"],
+.assess-grid[data-view="changche"] {
+  min-width: 640px;
+}
+
+.assess-view-tabs {
+  flex-wrap: wrap;
+  border-radius: 18px;
+}
+
+.assess-view-tabs {
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+}

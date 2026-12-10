@@ -79,6 +79,31 @@ def test_save_rows_stores_other_activity(store: Path) -> None:
     assert info["thinker_sns"]["thinker"] == "칸트"
 
 
+def test_memo_rows_keep_assessment(store: Path) -> None:
+    thinker_sns.save_rows("윤사", 2, 3, [ROW])
+    thinker_sns.save_rows(
+        "윤사", 2, 3, [{"number": 3, "career": "철학과", "topic": "칸트의 의무론", "content": "발표함"}]
+    )
+    info = student_store.list_students()[0].subjects["윤사"]
+    assert info["career"] == "철학과" and info["topic"] == "칸트의 의무론"
+    assert info["thinker_sns"]["thinker"] == "칸트"
+
+
+def test_haengbal_and_changche_rows(store: Path) -> None:
+    thinker_sns.save_rows("", 2, 3, [{"number": 3, "name": "김민수", "haengbal": "성실함"}])
+    thinker_sns.save_rows("", 2, 3, [{"number": 3, "jayul": "학급 회장", "dongari": "", "jinro": ""}])
+    student = student_store.list_students()[0]
+    assert student.notes["행발"] == "성실함"
+    assert student.changche["자율"] == "학급 회장"
+    assert student.notes["write_targets"] == ["행발", "자율"]
+    assert student.subjects == {}
+
+
+def test_subject_required_for_subject_columns(store: Path) -> None:
+    with pytest.raises(ValueError):
+        thinker_sns.save_rows("", 2, 3, [ROW])
+
+
 def test_preserve_keeps_assessment() -> None:
     existing = {"윤사": {"content": "a", "thinker_sns": {"thinker": "칸트"}}}
     merged = thinker_sns.preserve(existing, {"윤사": {"content": "b"}})

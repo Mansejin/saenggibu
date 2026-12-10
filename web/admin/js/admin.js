@@ -1168,7 +1168,7 @@
           setWriteMode("class");
           switchTab("write");
         } else {
-          switchTab("students");
+          switchTab("assess");
         }
       } else if (tab === "write" || !ROUTE_TABS.includes(tab)) {
         if (arg === "class" || arg === "single") setWriteMode(arg);
@@ -3387,7 +3387,7 @@
 
   function goFlowStep(step) {
     if (!document.getElementById("panelDetail")?.hidden && !confirmLeaveDetail()) return;
-    if (step === 1) switchTab("students");
+    if (step === 1) switchTab("assess");
     else if (step === 2) {
       setWriteMode("class");
       switchTab("write");
@@ -3405,8 +3405,84 @@
   });
 
   // ── 수행평가 입력 (사상가 SNS 만들기) ─────────────────────
-  const ASSESS_COLS = ["number", "name", "thinker", "evaluation", "follow", "follow_thinker", "reason", "content"];
-  const assess = { students: [], grade: 2, classNum: 0, dirty: false, loaded: false };
+  const ASSESS_VIEWS = {
+    memo: {
+      cols: ["number", "name", "career", "assessment_type", "topic", "content"],
+      head: [
+        ["번호", "assess-col-num"],
+        ["이름", "assess-col-name"],
+        ["진로", "assess-col-mid"],
+        ["수행평가 형식", "assess-col-mid"],
+        ["주제", "assess-col-wide"],
+        ["활동 내용", ""],
+      ],
+    },
+    haengbal: {
+      noSubject: true,
+      cols: ["number", "name", "haengbal"],
+      head: [
+        ["번호", "assess-col-num"],
+        ["이름", "assess-col-name"],
+        ["행발 메모", ""],
+      ],
+    },
+    changche: {
+      noSubject: true,
+      cols: ["number", "name", "jayul", "dongari", "jinro"],
+      head: [
+        ["번호", "assess-col-num"],
+        ["이름", "assess-col-name"],
+        ["자율", ""],
+        ["동아리", ""],
+        ["진로", ""],
+      ],
+    },
+    sns: {
+      cols: ["number", "name", "thinker", "evaluation", "follow", "follow_thinker", "reason", "content"],
+      head: [
+        ["번호", "assess-col-num"],
+        ["이름", "assess-col-name"],
+        ["사상가", "assess-col-thinker"],
+        ["교사 평가", ""],
+        ["구분", "assess-col-follow"],
+        ["대상 사상가", "assess-col-thinker"],
+        ["이유", ""],
+        ["그 외 수업 활동", ""],
+      ],
+    },
+  };
+  const ASSESS_LABELS = {
+    number: "번호",
+    name: "이름",
+    career: "진로",
+    assessment_type: "수행평가 형식",
+    topic: "주제",
+    content: "활동 내용",
+    thinker: "사상가",
+    evaluation: "교사 평가",
+    follow_thinker: "팔로우·언팔로우할 사상가",
+    reason: "이유",
+    haengbal: "행발 메모",
+    jayul: "자율 메모",
+    dongari: "동아리 메모",
+    jinro: "진로 메모",
+  };
+  const ASSESS_LONG = new Set(["evaluation", "reason", "content", "topic", "haengbal", "jayul", "dongari", "jinro"]);
+  const DEFAULT_SUBJECT = "윤리와사상";
+  const assess = {
+    students: [],
+    grade: 2,
+    classNum: 0,
+    dirty: false,
+    loaded: false,
+    view: ["memo", "sns", "haengbal", "changche"].includes(sessionStorage.getItem("sgb_assess_view"))
+      ? sessionStorage.getItem("sgb_assess_view")
+      : "memo",
+  };
+
+  function assessCols() {
+    return ASSESS_VIEWS[assess.view].cols;
+  }
 
   function assessSubject() {
     return document.getElementById("assessSubject")?.value.trim() || "";
@@ -3420,6 +3496,16 @@
     return Boolean(sns && (sns.thinker || sns.evaluation || sns.follow_thinker || sns.reason));
   }
 
+  function assessFilled(student, subject) {
+    const info = student.subjects?.[subject] || {};
+    if (assess.view === "sns") return assessHasData(info.thinker_sns);
+    if (assess.view === "haengbal") return Boolean(student.notes?.행발 || student.notes?.행발_notes);
+    if (assess.view === "changche") {
+      return Boolean(student.changche?.자율 || student.changche?.동아리 || student.changche?.진로);
+    }
+    return Boolean(info.content || info.notes || info.topic);
+  }
+
   function assessSetDirty(dirty) {
     assess.dirty = dirty;
     const status = document.getElementById("assessStatus");
@@ -3429,18 +3515,25 @@
   }
 
   function assessRowHtml(row = {}) {
-    const follow = row.follow === "언팔로우" ? "언팔로우" : "팔로우";
-    const text = (key) => escapeHtml(row[key] || "");
-    return `<tr data-student-id="${escapeHtml(row.student_id || "")}">
-      <td><input class="assess-cell assess-num" data-col="number" inputmode="numeric" aria-label="번호" value="${text("number")}"></td>
-      <td><input class="assess-cell" data-col="name" aria-label="이름" value="${text("name")}"></td>
-      <td><input class="assess-cell" data-col="thinker" list="assessThinkers" aria-label="사상가" value="${text("thinker")}"></td>
-      <td><textarea class="assess-cell" data-col="evaluation" rows="1" aria-label="교사 평가">${text("evaluation")}</textarea></td>
-      <td><button type="button" class="assess-follow" data-col="follow" data-value="${follow}" aria-label="팔로우 또는 언팔로우">${follow}</button></td>
-      <td><input class="assess-cell" data-col="follow_thinker" list="assessThinkers" aria-label="팔로우·언팔로우할 사상가" value="${text("follow_thinker")}"></td>
-      <td><textarea class="assess-cell" data-col="reason" rows="1" aria-label="이유">${text("reason")}</textarea></td>
-      <td><textarea class="assess-cell" data-col="content" rows="1" aria-label="그 외 수업 활동">${text("content")}</textarea></td>
-    </tr>`;
+    const text = (key) => escapeHtml(row[key] ?? "");
+    const cells = assessCols().map((col) => {
+      if (col === "follow") {
+        const follow = row.follow === "언팔로우" ? "언팔로우" : "팔로우";
+        return `<td><button type="button" class="assess-follow" data-col="follow" data-value="${follow}" aria-label="팔로우 또는 언팔로우">${follow}</button></td>`;
+      }
+      const label = col === "content" && assess.view === "sns" ? "그 외 수업 활동" : ASSESS_LABELS[col];
+      if (ASSESS_LONG.has(col)) {
+        return `<td><textarea class="assess-cell" data-col="${col}" rows="1" aria-label="${label}">${text(col)}</textarea></td>`;
+      }
+      const extra =
+        col === "number"
+          ? ' inputmode="numeric"'
+          : col === "thinker" || col === "follow_thinker"
+            ? ' list="assessThinkers"'
+            : "";
+      return `<td><input class="assess-cell${col === "number" ? " assess-num" : ""}" data-col="${col}"${extra} aria-label="${label}" value="${text(col)}"></td>`;
+    });
+    return `<tr data-student-id="${escapeHtml(row.student_id || "")}">${cells.join("")}</tr>`;
   }
 
   function assessGrow(el) {
@@ -3471,13 +3564,39 @@
     const inClass = assess.students
       .filter((s) => s.grade === assess.grade && s.class_num === assess.classNum)
       .sort((a, b) => a.number - b.number);
-    const rows = inClass.map((s) => ({
-      student_id: s.id,
-      number: s.number,
-      name: s.name,
-      ...assessSns(s, subject),
-      content: s.subjects?.[subject]?.content || s.subjects?.[subject]?.notes || "",
-    }));
+    const rows = inClass.map((s) => {
+      const info = s.subjects?.[subject] || {};
+      return {
+        student_id: s.id,
+        number: s.number,
+        name: s.name,
+        ...assessSns(s, subject),
+        career: info.career || "",
+        assessment_type: info.assessment_type || "",
+        topic: info.topic || "",
+        content: info.content || info.notes || "",
+        haengbal: s.notes?.행발 || s.notes?.행발_notes || "",
+        jayul: s.changche?.자율 || "",
+        dongari: s.changche?.동아리 || "",
+        jinro: s.changche?.진로 || "",
+      };
+    });
+    const noSubject = Boolean(ASSESS_VIEWS[assess.view].noSubject);
+    document.getElementById("assessSubjectField").hidden = noSubject;
+    const runBtn = document.getElementById("assessRunBtn");
+    runBtn.dataset.section = { memo: "세특", sns: "세특", haengbal: "행발", changche: "전체" }[assess.view];
+    runBtn.textContent = { memo: "이 반 세특 작성", sns: "이 반 세특 작성", haengbal: "이 반 행발 작성", changche: "이 반 작성" }[
+      assess.view
+    ];
+    document.getElementById("assessHead").innerHTML = `<tr>${ASSESS_VIEWS[assess.view].head
+      .map(([label, cls]) => `<th${cls ? ` class="${cls}"` : ""}>${label}</th>`)
+      .join("")}</tr>`;
+    document.querySelector(".assess-grid").dataset.view = assess.view;
+    document.querySelectorAll("#assessViewTabs [data-view]").forEach((btn) => {
+      const on = btn.dataset.view === assess.view;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-selected", String(on));
+    });
     tbody.innerHTML = rows.map(assessRowHtml).join("");
     const last = rows.length ? rows[rows.length - 1].number : 0;
     assessAddRows(rows.length ? 3 : 30, last + 1);
@@ -3489,7 +3608,7 @@
       if (s.grade !== assess.grade) continue;
       const item = classes.get(s.class_num) || { total: 0, filled: 0 };
       item.total += 1;
-      if (assessHasData(assessSns(s, subject))) item.filled += 1;
+      if (assessFilled(s, subject)) item.filled += 1;
       classes.set(s.class_num, item);
     }
     if (assess.classNum && !classes.has(assess.classNum)) classes.set(assess.classNum, { total: 0, filled: 0 });
@@ -3534,7 +3653,9 @@
       tr.querySelectorAll("[data-col]").forEach((el) => {
         row[el.dataset.col] = el.dataset.col === "follow" ? el.dataset.value : el.value.trim();
       });
-      const hasData = row.thinker || row.evaluation || row.follow_thinker || row.reason || row.content;
+      const hasData = Object.entries(row).some(
+        ([key, value]) => value && !["student_id", "number", "name", "follow"].includes(key)
+      );
       if (!row.student_id && !row.name && !hasData) return;
       rows.push(row);
     });
@@ -3543,8 +3664,8 @@
 
   async function assessSave() {
     if (!assess.dirty) return true;
-    const subject = assessSubject();
-    if (!subject) {
+    const subject = ASSESS_VIEWS[assess.view].noSubject ? "" : assessSubject();
+    if (!subject && !ASSESS_VIEWS[assess.view].noSubject) {
       showToast("과목명을 입력하세요.");
       document.getElementById("assessSubject")?.focus();
       return false;
@@ -3556,7 +3677,7 @@
         method: "PUT",
         body: { subject, grade: assess.grade, class_num: assess.classNum, rows: assessCollect() },
       });
-      localStorage.setItem("sgb_assess_subject", subject);
+      if (subject) localStorage.setItem("sgb_assess_subject", subject);
       assess.students = result.students || [];
       setFlowStudents(mergeStudentsWithDrafts(assess.students));
       const log = document.getElementById("assessErrors");
@@ -3599,14 +3720,12 @@
       return;
     }
     const subjectInput = document.getElementById("assessSubject");
-    if (!subjectInput.value) {
-      const counts = new Map();
-      for (const s of assess.students) {
-        for (const name of Object.keys(s.subjects || {})) counts.set(name, (counts.get(name) || 0) + 1);
-      }
-      const common = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || "";
-      subjectInput.value = localStorage.getItem("sgb_assess_subject") || common;
-    }
+    const subjectNames = new Set([DEFAULT_SUBJECT]);
+    for (const s of assess.students) Object.keys(s.subjects || {}).forEach((name) => subjectNames.add(name));
+    document.getElementById("assessSubjects").innerHTML = [...subjectNames]
+      .map((name) => `<option value="${escapeHtml(name)}"></option>`)
+      .join("");
+    if (!subjectInput.value) subjectInput.value = localStorage.getItem("sgb_assess_subject") || DEFAULT_SUBJECT;
     if (!assess.loaded) {
       const [grade, classNum] = (flowScope || sessionStorage.getItem("sgb_assess_class") || "").split("-").map(Number);
       if (grade && classNum) {
@@ -3629,7 +3748,8 @@
     if (!cell) return;
     event.preventDefault();
     const lines = text.replace(/\r/g, "").replace(/\n+$/, "").split("\n");
-    const startCol = ASSESS_COLS.indexOf(cell.dataset.col);
+    const cols = assessCols();
+    const startCol = cols.indexOf(cell.dataset.col);
     const tbody = document.getElementById("assessRows");
     let tr = cell.closest("tr");
     for (const line of lines) {
@@ -3638,7 +3758,7 @@
         tr = tbody.lastElementChild;
       }
       line.split("\t").forEach((value, offset) => {
-        const col = ASSESS_COLS[startCol + offset];
+        const col = cols[startCol + offset];
         const el = col && tr.querySelector(`[data-col="${col}"]`);
         if (!el) return;
         const clean = value.trim();
@@ -3685,13 +3805,22 @@
       }
       next.querySelector(`[data-col="${cell.dataset.col}"]`)?.focus();
     });
+    document.getElementById("assessViewTabs").addEventListener("click", async (event) => {
+      const btn = event.target.closest("[data-view]");
+      if (!btn || btn.dataset.view === assess.view) return;
+      if (assess.dirty && !(await assessSave())) return;
+      assess.view = btn.dataset.view;
+      sessionStorage.setItem("sgb_assess_view", assess.view);
+      assessRender();
+    });
     document.getElementById("assessAddRowBtn").addEventListener("click", () => assessAddRows(5, assessLastNumber() + 1));
     document.getElementById("assessSaveBtn").addEventListener("click", () => assessSave());
     document.getElementById("assessRunBtn").addEventListener("click", async () => {
       if (assess.dirty && !(await assessSave())) return;
       if (assess.classNum) setFlowScope(`${assess.grade}-${assess.classNum}`, { refresh: false });
       loadReviewList();
-      const input = document.querySelector('input[name="writeSection"][value="세특"]');
+      const section = document.getElementById("assessRunBtn").dataset.section || "세특";
+      const input = document.querySelector(`input[name="writeSection"][value="${section}"]`);
       if (input) {
         input.checked = true;
         input.dispatchEvent(new Event("change", { bubbles: true }));

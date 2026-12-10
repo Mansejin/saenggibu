@@ -19,10 +19,10 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233182f6'/%3E%3Cpath d='M9 10h14M9 16h14M9 22h9' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <link rel="stylesheet" href="/admin-static/css/style.css?v=20261209a">
-  <link rel="stylesheet" href="/admin-static/css/admin.css?v=20261210c">
+  <link rel="stylesheet" href="/admin-static/css/admin.css?v=20261210e">
 </head>
 <body data-api-base="" data-assets-base="/admin-static">
-  <div class="page admin-page">
+  <div class="page admin-page admin-page--app">
     <header class="site-header site-header--compact">
       <div class="header-top">
         <div class="header-brand">
@@ -65,8 +65,8 @@
             <p class="admin-nav-label">작업 순서</p>
             <p class="admin-nav-group"><span class="admin-nav-step">1</span>입력</p>
             <div class="admin-subnav">
+              <button class="admin-tab admin-nav-sub" data-tab="assess" type="button">입력 표</button>
               <button class="admin-tab admin-nav-sub" data-tab="students" type="button">학생·메모</button>
-              <button class="admin-tab admin-nav-sub" data-tab="assess" type="button">수행평가</button>
             </div>
             <button class="admin-tab" data-tab="write" data-mode="class" type="button"><span class="admin-nav-step">2</span>작성</button>
             <button class="admin-tab" data-tab="review" type="button"><span class="admin-nav-step">3</span>검토</button>
@@ -384,7 +384,7 @@
                 <summary>세특 메모</summary>
                 <div class="admin-field" style="margin-top:12px">
                   <label for="simpleSubject">과목명 <span class="admin-required">*</span></label>
-                  <input id="simpleSubject" placeholder="예: 현대사회와윤리">
+                  <input id="simpleSubject" placeholder="예: 윤리와사상">
                 </div>
                 <div class="admin-field">
                   <label for="simpleSetukCareer">진로</label>
@@ -479,13 +479,19 @@
       <div id="panelAssess" class="admin-panel" hidden>
         <div class="admin-card">
           <div class="admin-write-card-head">
-            <h2>수행평가 입력</h2>
-            <p class="admin-write-usage">사상가 SNS 만들기</p>
+            <h2>입력 표</h2>
+            <div id="assessViewTabs" class="assess-view-tabs" role="tablist" aria-label="입력할 내용">
+              <button type="button" class="assess-view" data-view="memo" role="tab">세특 메모</button>
+              <button type="button" class="assess-view" data-view="sns" role="tab">수행평가 · 사상가 SNS</button>
+              <button type="button" class="assess-view" data-view="haengbal" role="tab">행발</button>
+              <button type="button" class="assess-view" data-view="changche" role="tab">창체</button>
+            </div>
           </div>
           <div class="assess-setup">
-            <div class="admin-field assess-subject">
+            <div class="admin-field assess-subject" id="assessSubjectField">
               <label for="assessSubject">과목명</label>
-              <input id="assessSubject" placeholder="예: 윤리와 사상">
+              <input id="assessSubject" list="assessSubjects" placeholder="예: 윤리와사상">
+              <datalist id="assessSubjects"></datalist>
             </div>
             <div class="admin-field">
               <span class="admin-field-label" id="assessGradeLabel">학년</span>
@@ -509,18 +515,7 @@
           <p id="assessSummary" class="admin-muted admin-class-summary"></p>
           <div id="assessGridWrap" class="assess-grid-wrap" hidden>
             <table class="assess-grid">
-              <thead>
-                <tr>
-                  <th class="assess-col-num">번호</th>
-                  <th class="assess-col-name">이름</th>
-                  <th class="assess-col-thinker">사상가</th>
-                  <th>교사 평가</th>
-                  <th class="assess-col-follow">구분</th>
-                  <th class="assess-col-thinker">대상 사상가</th>
-                  <th>이유</th>
-                  <th>그 외 수업 활동</th>
-                </tr>
-              </thead>
+              <thead id="assessHead"></thead>
               <tbody id="assessRows"></tbody>
             </table>
             <datalist id="assessThinkers"></datalist>
@@ -535,7 +530,7 @@
           <ul class="admin-guide-tips assess-tips">
             <li>엑셀에서 여러 칸을 복사해 붙여 넣으면 칸에 맞춰 들어갑니다.</li>
             <li>Enter는 아래 칸, Tab은 옆 칸으로 이동합니다. Ctrl+S로 저장합니다.</li>
-            <li>수행평가는 세특 분량의 40%쯤으로 쓰고, 나머지는 그 외 수업 활동으로 씁니다.</li>
+            <li>수행평가는 세특 분량의 40%쯤으로 쓰고, 나머지는 세특 메모의 활동 내용으로 씁니다.</li>
           </ul>
         </div>
       </div>
@@ -745,6 +740,6 @@
   </div>
   <div id="toast" class="toast"></div>
   <script src="/admin-static/js/theme.js?v=20260703"></script>
-  <script src="/admin-static/js/admin.js?v=20261210c"></script>
+  <script src="/admin-static/js/admin.js?v=20261210e"></script>
 </body>
 </html>
