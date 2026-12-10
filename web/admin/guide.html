@@ -16,7 +16,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233182f6'/%3E%3Cpath d='M9 10h14M9 16h14M9 22h9' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <link rel="stylesheet" href="/admin-static/css/style.css?v=20261209a">
-  <link rel="stylesheet" href="/admin-static/css/admin.css?v=20261209b">
+  <link rel="stylesheet" href="/admin-static/css/admin.css?v=20261210b">
   <link rel="stylesheet" href="/admin-static/css/guide.css?v=20260708q">
 </head>
 <body data-api-base="" data-assets-base="/admin-static" class="admin-guide-doc-page">
@@ -38,7 +38,7 @@
       <div class="guide-hero">
         <h1>생기부 작성기 사용자 가이드</h1>
         <p class="subtitle">메모만 넣으면 교사 문체에 맞춘 행발·세특·창체 초안을 쓰고, NEIS 용량과 2026 기재요령 금지 항목까지 검사합니다.</p>
-        <p class="guide-meta">문서 버전 v2.6.4 · 2026년 12월</p>
+        <p class="guide-meta">문서 버전 v2.7.0 · 2026년 12월</p>
       </div>
     </header>
 
@@ -53,6 +53,7 @@
           <li><a href="#batch">일괄 작성</a></li>
           <li><a href="#review">검토 목록</a></li>
           <li><a href="#students">학생 목록</a></li>
+          <li><a href="#assess">수행평가 입력</a></li>
           <li class="guide-toc-sub"><a href="#excel-io">엑셀 내보내기·불러오기</a></li>
           <li><a href="#style">내 스타일</a></li>
           <li><a href="#inspector">검사기</a></li>
@@ -123,6 +124,7 @@
                   </div>
                   <span class="admin-tab">검토 목록</span>
                   <span class="admin-tab">학생 목록</span>
+                  <span class="admin-tab">수행평가</span>
                   <span class="admin-tab">내 스타일</span>
                   <span class="admin-tab">검사기</span>
                 </div>
@@ -139,6 +141,7 @@
                 <tr><td>작성하기 › 일괄 작성</td><td>등록한 학생을 영역별로 한 번에 작성</td></tr>
                 <tr><td>검토 목록</td><td>작성본 열기·수정·검사, 이전·다음 학생 이동, 작성본 엑셀</td></tr>
                 <tr><td>학생 목록</td><td>학생·메모 등록, 작성 항목 선택, 엑셀 내보내기·불러오기</td></tr>
+                <tr><td>수행평가</td><td>사상가 SNS 만들기 결과를 반별 표로 입력</td></tr>
                 <tr><td>내 스타일</td><td>예전 생기부 샘플 학습, 스타일 가이드 확인·수정</td></tr>
                 <tr><td>검사기</td><td>붙여 넣은 문장의 용량·금지 항목·실명 검사</td></tr>
               </tbody>
@@ -322,6 +325,34 @@
             <li><strong>검사 실행</strong> — 지적된 항목을 누르면 해당 칸으로 이동합니다.</li>
             <li><strong>수정 저장</strong> — 고친 내용을 반영합니다.</li>
             <li><strong>입력 메모 수정</strong> — 메모를 고친 뒤 다시 쓸 때 씁니다.</li>
+          </ul>
+        </section>
+
+        <section id="assess" class="guide-section">
+          <h2>수행평가 입력</h2>
+          <p>사상가 SNS 만들기 수행평가 결과를 반별 표에 넣고, 세특에 반영합니다.</p>
+          <ol>
+            <li><strong>과목명</strong>을 적고 <strong>학년</strong>과 <strong>반</strong>을 고릅니다. 처음 쓰는 반은 <strong>새 반</strong>에 번호를 넣고 <strong>열기</strong>를 누릅니다.</li>
+            <li>학생마다 <strong>사상가</strong>, <strong>교사 평가</strong>, <strong>팔로우·언팔로우</strong>, <strong>대상 사상가</strong>, <strong>이유</strong>를 적습니다. 등록되지 않은 학생은 번호와 이름을 적으면 함께 등록됩니다.</li>
+            <li><strong>저장</strong>을 누르고 다른 반으로 넘어갑니다. 반을 바꾸면 적던 내용은 자동으로 저장됩니다.</li>
+            <li><strong>세특 일괄 작성</strong>을 누르면 일괄 작성 화면이 세특으로 열립니다.</li>
+          </ol>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>기능</th><th>쓰는 법</th></tr></thead>
+              <tbody>
+                <tr><td>엑셀 붙여 넣기</td><td>엑셀에서 여러 칸을 복사해 표의 시작 칸에 붙여 넣기</td></tr>
+                <tr><td>칸 이동</td><td>Enter는 아래 칸, Tab은 옆 칸, 긴 글 칸의 줄바꿈은 Shift+Enter</td></tr>
+                <tr><td>구분 바꾸기</td><td>팔로우 버튼을 누르면 언팔로우로 바뀜</td></tr>
+                <tr><td>저장</td><td>저장 버튼 또는 Ctrl+S</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul>
+            <li>수행평가는 세특 분량의 40%쯤으로 쓰고, 나머지는 <strong>그 외 수업 활동</strong> 칸의 내용으로 씁니다.</li>
+            <li>그 외 수업 활동을 비우면 수행평가 내용만으로 씁니다.</li>
+            <li>이미 세특을 쓴 학생은 다시 쓰지 않습니다. 다시 쓰려면 검토 목록에서 작성본을 지우세요.</li>
+            <li>학생 목록의 엑셀 내보내기에도 수행평가 열이 들어갑니다.</li>
           </ul>
         </section>
 

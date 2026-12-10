@@ -10,7 +10,8 @@ from .config import OUTPUTS_DIR, ensure_data_dirs
 from .curriculum import find_relevant_standards, format_curriculum_context
 from .api_errors import friendly_api_error
 from .auto_review import WriteOptions, write_and_review
-from .subject_info import format_setuk_prompt_context
+from .subject_info import format_setuk_prompt_context, has_setuk_content
+from . import thinker_sns
 from .storage_policy import store_generated_on_server
 from .models import StudentInput
 from .secure_io import save_secure_json
@@ -100,11 +101,14 @@ def _generate_setuk(
     standards = find_relevant_standards(subject, info, limit=3)
     curriculum_block = format_curriculum_context(standards)
     curriculum_section = f"\n{curriculum_block}\n" if curriculum_block else ""
+    sns_block = thinker_sns.prompt_block(info, has_other_content=has_setuk_content(info))
+    sns_section = f"\n\n{sns_block}\n" if sns_block else ""
     user = (
         f"## 스타일 가이드\n{style_guide}\n\n"
         f"## 학생 정보\n"
         f"- 학년/반/번호: {student.grade}-{student.class_num}-{student.number}\n"
         f"{context}"
+        f"{sns_section}"
         f"{curriculum_section}\n"
         f"위 정보를 바탕으로 **{subject} 세부능력 및 특기사항**을 작성하세요. "
         "비어 있는 항목(진로·수행평가 형식·주제)은 언급하지 마세요.\n"

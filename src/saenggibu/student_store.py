@@ -301,6 +301,14 @@ REGISTRY_SUBJECT_SUFFIXES: tuple[tuple[str, str], ...] = (
     ("_주제", "topic"),
     ("_활동", "content"),
 )
+# 수행평가 '사상가 SNS 만들기' 열 (subjects[과목]["thinker_sns"])
+REGISTRY_SNS_SUFFIXES: tuple[tuple[str, str], ...] = (
+    ("_SNS사상가", "thinker"),
+    ("_SNS교사평가", "evaluation"),
+    ("_SNS팔로우구분", "follow"),
+    ("_SNS팔로우사상가", "follow_thinker"),
+    ("_SNS이유", "reason"),
+)
 
 
 _ROW_INT_RE = re.compile(r"^(\d+)(?:\.0+)?\s*(?:학년|반|번)?$")
@@ -400,6 +408,15 @@ def student_from_row(row: dict[str, str]) -> StudentInput:
         if key.startswith("세특_"):
             rest = key[3:]
             matched = False
+            for suffix, field in REGISTRY_SNS_SUFFIXES:
+                if rest.endswith(suffix):
+                    subject = rest[: -len(suffix)]
+                    if subject:
+                        subjects.setdefault(subject, {}).setdefault("thinker_sns", {})[field] = value
+                    matched = True
+                    break
+            if matched:
+                continue
             for suffix, field in REGISTRY_SUBJECT_SUFFIXES:
                 if rest.endswith(suffix):
                     subject = rest[: -len(suffix)]
@@ -496,6 +513,8 @@ def registry_headers(students: list[StudentInput]) -> list[str]:
                 f"세특_{subject}_활동",
             ]
         )
+        if any((student.subjects.get(subject) or {}).get("thinker_sns") for student in students):
+            headers.extend(f"세특_{subject}{suffix}" for suffix, _ in REGISTRY_SNS_SUFFIXES)
     headers.extend(f"창체_{key}" for key in REGISTRY_CHANGCHE_KEYS)
     return headers
 
@@ -530,6 +549,10 @@ def student_to_registry_row(student: StudentInput, subjects: list[str]) -> dict[
         row[f"세특_{subject}_수행평가"] = str(info.get("assessment_type") or "")
         row[f"세특_{subject}_주제"] = str(info.get("topic") or "")
         row[f"세특_{subject}_활동"] = content
+        sns = info.get("thinker_sns")
+        if isinstance(sns, dict):
+            for suffix, field in REGISTRY_SNS_SUFFIXES:
+                row[f"세특_{subject}{suffix}"] = str(sns.get(field) or "")
 
     changche = student.changche or {}
     for key in REGISTRY_CHANGCHE_KEYS:
@@ -650,6 +673,11 @@ def merge_student_from_row(existing: StudentInput, row: dict[str, str]) -> Stude
     existing.number = incoming.number
     existing.gender = incoming.gender
     existing.notes = incoming.notes
+    # 파일에 수행평가 열이 없으면 이미 입력한 수행평가는 남긴다.
+    for subject, info in incoming.subjects.items():
+        old = (existing.subjects.get(subject) or {}).get("thinker_sns")
+        if old and "thinker_sns" not in info:
+            info["thinker_sns"] = old
     existing.subjects = incoming.subjects
     existing.changche = incoming.changche
     return save_student(existing)

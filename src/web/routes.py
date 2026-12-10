@@ -39,6 +39,7 @@ from src.saenggibu.baze_gateway import credit_status
 from src.saenggibu.config import get_gemini_model_pro
 from src.saenggibu.model_setting import MODEL_CHOICES, set_selected_model
 from src.saenggibu.usage import usage_summary
+from src.saenggibu import thinker_sns
 from src.saenggibu.write_sections import normalize_write_sections
 from src.saenggibu.student_store import (
     add_student,
@@ -151,6 +152,25 @@ class StudentUpdateRequest(BaseModel):
     subjects: dict[str, dict[str, Any]] | None = None
     changche: dict[str, str] | None = None
     status: str | None = None
+
+
+class ThinkerSnsRow(BaseModel):
+    student_id: str = ""
+    number: int | str = ""
+    name: str = ""
+    thinker: str = ""
+    evaluation: str = ""
+    follow: str = ""
+    follow_thinker: str = ""
+    reason: str = ""
+    content: str = ""
+
+
+class ThinkerSnsSaveRequest(BaseModel):
+    subject: str
+    grade: int
+    class_num: int
+    rows: list[ThinkerSnsRow] = []
 
 
 class StudentExportItem(BaseModel):
@@ -663,7 +683,7 @@ def api_student_update(
     if payload.notes is not None:
         student.notes = payload.notes
     if payload.subjects is not None:
-        student.subjects = payload.subjects
+        student.subjects = thinker_sns.preserve(student.subjects, payload.subjects)
     if payload.changche is not None:
         student.changche = payload.changche
     if payload.status is not None and store_generated_on_server():
@@ -675,6 +695,20 @@ def api_student_update(
         if response_generated:
             data["status"] = payload.status or ("done" if response_generated else saved.status)
     return data
+
+
+@router.put("/assessments/thinker-sns")
+def api_thinker_sns_save(payload: ThinkerSnsSaveRequest, _: AdminSession = Depends(require_admin)) -> dict[str, Any]:
+    try:
+        result = thinker_sns.save_rows(
+            payload.subject,
+            payload.grade,
+            payload.class_num,
+            [row.model_dump() for row in payload.rows],
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {**result, "students": [s.to_dict() for s in list_students()]}
 
 
 @router.post("/neis/parse")

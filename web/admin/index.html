@@ -19,7 +19,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233182f6'/%3E%3Cpath d='M9 10h14M9 16h14M9 22h9' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <link rel="stylesheet" href="/admin-static/css/style.css?v=20261209a">
-  <link rel="stylesheet" href="/admin-static/css/admin.css?v=20261209b">
+  <link rel="stylesheet" href="/admin-static/css/admin.css?v=20261210b">
 </head>
 <body data-api-base="" data-assets-base="/admin-static">
   <div class="page admin-page">
@@ -66,6 +66,7 @@
             <div class="admin-subnav" role="tablist" aria-label="작성 방식"><button type="button" class="admin-subnav-btn active" data-write-mode="single" role="tab" aria-selected="true">개별 작성</button><button type="button" class="admin-subnav-btn" data-write-mode="class" role="tab" aria-selected="false">일괄 작성</button></div>
             <button class="admin-tab" data-tab="review" type="button">검토 목록</button>
             <button class="admin-tab" data-tab="students" type="button">학생 목록</button>
+            <button class="admin-tab" data-tab="assess" type="button">수행평가</button>
             <button class="admin-tab" data-tab="style" type="button">내 스타일</button>
             <button class="admin-tab" data-tab="inspect" type="button">검사기</button>
             <button class="admin-tab" data-tab="detail" type="button" hidden>상세</button>
@@ -462,6 +463,70 @@
         </div>
       </div>
 
+      <div id="panelAssess" class="admin-panel" hidden>
+        <div class="admin-card">
+          <div class="admin-write-card-head">
+            <h2>수행평가 입력</h2>
+            <p class="admin-write-usage">사상가 SNS 만들기</p>
+          </div>
+          <div class="assess-setup">
+            <div class="admin-field assess-subject">
+              <label for="assessSubject">과목명</label>
+              <input id="assessSubject" placeholder="예: 윤리와 사상">
+            </div>
+            <div class="admin-field">
+              <span class="admin-field-label" id="assessGradeLabel">학년</span>
+              <div class="admin-grade-pick" id="assessGradePick" role="group" aria-labelledby="assessGradeLabel">
+                <button type="button" class="admin-grade-btn" data-grade="1">1</button>
+                <button type="button" class="admin-grade-btn" data-grade="2">2</button>
+                <button type="button" class="admin-grade-btn" data-grade="3">3</button>
+              </div>
+            </div>
+            <div class="admin-field assess-class-field">
+              <span class="admin-field-label">반</span>
+              <div class="assess-class-row">
+                <div id="assessClassPick" class="assess-class-pick"></div>
+                <form id="assessNewClassForm" class="assess-new-class">
+                  <input id="assessNewClass" inputmode="numeric" placeholder="새 반" aria-label="새 반 번호">
+                  <button class="admin-btn secondary admin-btn-sm" type="submit">열기</button>
+                </form>
+              </div>
+            </div>
+          </div>
+          <p id="assessSummary" class="admin-muted admin-class-summary"></p>
+          <div id="assessGridWrap" class="assess-grid-wrap" hidden>
+            <table class="assess-grid">
+              <thead>
+                <tr>
+                  <th class="assess-col-num">번호</th>
+                  <th class="assess-col-name">이름</th>
+                  <th class="assess-col-thinker">사상가</th>
+                  <th>교사 평가</th>
+                  <th class="assess-col-follow">구분</th>
+                  <th class="assess-col-thinker">대상 사상가</th>
+                  <th>이유</th>
+                  <th>그 외 수업 활동</th>
+                </tr>
+              </thead>
+              <tbody id="assessRows"></tbody>
+            </table>
+            <datalist id="assessThinkers"></datalist>
+          </div>
+          <pre id="assessErrors" class="admin-output admin-upload-log" hidden></pre>
+          <div class="assess-actions">
+            <button id="assessAddRowBtn" class="admin-btn secondary admin-btn-sm" type="button">행 추가</button>
+            <span id="assessStatus" class="admin-muted" role="status"></span>
+            <button id="assessSaveBtn" class="admin-btn secondary" type="button" disabled>저장</button>
+            <button id="assessRunBtn" class="admin-btn" type="button">세특 일괄 작성</button>
+          </div>
+          <ul class="admin-guide-tips assess-tips">
+            <li>엑셀에서 여러 칸을 복사해 붙여 넣으면 칸에 맞춰 들어갑니다.</li>
+            <li>Enter는 아래 칸, Tab은 옆 칸으로 이동합니다. Ctrl+S로 저장합니다.</li>
+            <li>수행평가는 세특 분량의 40%쯤으로 쓰고, 나머지는 그 외 수업 활동으로 씁니다.</li>
+          </ul>
+        </div>
+      </div>
+
       <div id="panelReview" class="admin-panel" hidden>
         <div class="admin-card">
           <h2>검토 목록</h2>
@@ -667,6 +732,6 @@
   </div>
   <div id="toast" class="toast"></div>
   <script src="/admin-static/js/theme.js?v=20260703"></script>
-  <script src="/admin-static/js/admin.js?v=20261209c"></script>
+  <script src="/admin-static/js/admin.js?v=20261210b"></script>
 </body>
 </html>

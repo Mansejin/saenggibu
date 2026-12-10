@@ -16,7 +16,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233182f6'/%3E%3Cpath d='M9 10h14M9 16h14M9 22h9' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <link rel="stylesheet" href="/admin-static/css/style.css?v=20261209a">
-  <link rel="stylesheet" href="/admin-static/css/admin.css?v=20261209b">
+  <link rel="stylesheet" href="/admin-static/css/admin.css?v=20261210b">
 </head>
 <body data-api-base="" data-assets-base="/admin-static">
   <div class="page admin-page admin-changelog-page">
@@ -40,13 +40,14 @@
 
     <div class="admin-changelog-current admin-card">
       <p class="admin-changelog-version-label">현재 버전</p>
-      <p class="admin-changelog-version">v2.6.4</p>
+      <p class="admin-changelog-version">v2.7.0</p>
       <p class="admin-muted">2026년 12월 9일 · <code>main</code> 브랜치</p>
     </div>
 
     <nav class="admin-changelog-toc admin-card" aria-label="버전 목차">
       <p class="admin-changelog-toc-title">버전 목차</p>
       <ol class="admin-changelog-toc-list">
+        <li><a href="#v270">v2.7.0</a> — 수행평가 입력 (사상가 SNS 만들기)</li>
         <li><a href="#v264">v2.6.4</a> — 작성본 서버 저장</li>
         <li><a href="#v263">v2.6.3</a> — 작성 한도 없앰 · 일괄 작성 완료 안내</li>
         <li><a href="#v262">v2.6.2</a> — 성능·사용 흐름 점검 반영</li>
@@ -67,6 +68,23 @@
         <li><a href="#v000">v0.1.0</a> — 저장소 시작 (디디딧 CLI)</li>
       </ol>
     </nav>
+
+    <article id="v270" class="admin-changelog-release admin-card">
+      <header class="admin-changelog-release-head">
+        <h2>v2.7.0</h2>
+        <time datetime="2026-12-10">2026.12.10</time>
+      </header>
+      <p class="admin-muted admin-changelog-summary">수행평가 입력 (사상가 SNS 만들기)</p>
+      <section class="admin-changelog-section">
+        <h3>수행평가</h3>
+        <ul class="admin-changelog-list">
+          <li><strong>수행평가 입력 화면</strong> — 반별 표에 사상가, 교사 평가, 팔로우·언팔로우 사상가, 이유 입력</li>
+          <li><strong>세특 반영</strong> — 수행평가를 세특 분량의 40%쯤으로 작성, 나머지는 그 외 수업 활동</li>
+          <li><strong>빠른 입력</strong> — 엑셀 붙여 넣기, Enter·Tab 이동, Ctrl+S 저장, 학생 자동 등록</li>
+          <li><strong>엑셀 내보내기</strong> — 학생 목록 파일에 수행평가 열 추가</li>
+        </ul>
+      </section>
+    </article>
 
     <article id="v264" class="admin-changelog-release admin-card">
       <header class="admin-changelog-release-head">

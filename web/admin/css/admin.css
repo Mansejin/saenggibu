@@ -3112,3 +3112,218 @@ html[data-theme="dark"] .admin-issue-list li.is-ok {
 .admin-class-done .admin-btn {
   flex-shrink: 0;
 }
+
+/* 수행평가 입력 */
+.assess-setup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: flex-end;
+  margin-top: 14px;
+}
+
+.assess-setup .admin-field {
+  margin: 0;
+}
+
+.assess-subject {
+  flex: 0 1 220px;
+}
+
+.assess-class-field {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.assess-class-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.assess-class-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.assess-class {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s var(--ease-out), border-color 0.15s var(--ease-out), transform 0.12s var(--ease-out);
+}
+
+.assess-class span {
+  margin-left: 4px;
+  font-weight: 500;
+  color: var(--text-muted, #6b7684);
+  font-variant-numeric: tabular-nums;
+}
+
+.assess-class:active {
+  transform: scale(0.97);
+}
+
+.assess-class.active {
+  border-color: var(--blue);
+  background: var(--blue-light);
+  color: var(--blue);
+}
+
+.assess-class.active span {
+  color: inherit;
+}
+
+.assess-new-class {
+  display: flex;
+  gap: 6px;
+}
+
+.assess-new-class {
+  flex: none;
+}
+
+.assess-new-class input {
+  flex: 0 0 72px;
+  width: 72px;
+  min-height: 36px;
+}
+
+.assess-new-class .admin-btn {
+  white-space: nowrap;
+}
+
+.assess-grid-wrap {
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: auto;
+  max-height: 68vh;
+}
+
+.assess-grid {
+  width: 100%;
+  min-width: 1080px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.assess-grid th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 9px 10px;
+  background: var(--surface-hover);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.assess-col-num { width: 58px; }
+.assess-col-name { width: 96px; }
+.assess-col-thinker { width: 124px; }
+.assess-col-follow { width: 92px; }
+
+.assess-grid td {
+  padding: 0;
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.assess-grid td:last-child {
+  border-right: 0;
+}
+
+.assess-grid tr:last-child td {
+  border-bottom: 0;
+}
+
+.assess-grid .assess-cell {
+  display: block;
+  width: 100%;
+  min-height: 38px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  resize: none;
+  overflow: hidden;
+  box-shadow: none;
+}
+
+.assess-grid .assess-cell:focus {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.assess-grid .assess-num {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.assess-follow {
+  display: block;
+  width: calc(100% - 12px);
+  min-height: 28px;
+  margin: 5px 6px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--blue-light);
+  color: var(--blue);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s var(--ease-out);
+}
+
+.assess-follow[data-value="언팔로우"] {
+  background: var(--orange-bg);
+  color: var(--orange);
+}
+
+.assess-follow:active {
+  transform: scale(0.97);
+}
+
+.assess-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.assess-actions #assessStatus {
+  flex: 1;
+  text-align: right;
+  font-size: 0.8125rem;
+}
+
+.assess-tips {
+  margin-top: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assess-class,
+  .assess-follow {
+    transition: none;
+  }
+}

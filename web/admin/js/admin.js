@@ -1131,7 +1131,7 @@
 
   // 주소(#화면)에 지금 보는 화면을 남겨 새로고침·뒤로 가기에 쓴다.
   const initialHash = location.hash;
-  const ROUTE_TABS = ["write", "review", "students", "style", "inspect"];
+  const ROUTE_TABS = ["write", "review", "students", "assess", "style", "inspect"];
   let routeReady = false;
   let routing = false;
   let currentTab = "write";
@@ -1195,6 +1195,7 @@
       const key = panel.id.replace(/^panel/, "").toLowerCase();
       panel.hidden = key !== name;
     });
+    if (name === "assess") assessOpen();
     syncHash();
   }
 
@@ -3275,6 +3276,338 @@
     window.scrollTo({ top: 0 });
   });
 
+  // ── 수행평가 입력 (사상가 SNS 만들기) ─────────────────────
+  const ASSESS_COLS = ["number", "name", "thinker", "evaluation", "follow", "follow_thinker", "reason", "content"];
+  const assess = { students: [], grade: 2, classNum: 0, dirty: false, loaded: false };
+
+  function assessSubject() {
+    return document.getElementById("assessSubject")?.value.trim() || "";
+  }
+
+  function assessSns(student, subject) {
+    return (student.subjects?.[subject] || {}).thinker_sns || {};
+  }
+
+  function assessHasData(sns) {
+    return Boolean(sns && (sns.thinker || sns.evaluation || sns.follow_thinker || sns.reason));
+  }
+
+  function assessSetDirty(dirty) {
+    assess.dirty = dirty;
+    const status = document.getElementById("assessStatus");
+    if (status) status.textContent = dirty ? "저장하지 않은 변경이 있습니다" : "";
+    const saveBtn = document.getElementById("assessSaveBtn");
+    if (saveBtn) saveBtn.disabled = !dirty;
+  }
+
+  function assessRowHtml(row = {}) {
+    const follow = row.follow === "언팔로우" ? "언팔로우" : "팔로우";
+    const text = (key) => escapeHtml(row[key] || "");
+    return `<tr data-student-id="${escapeHtml(row.student_id || "")}">
+      <td><input class="assess-cell assess-num" data-col="number" inputmode="numeric" aria-label="번호" value="${text("number")}"></td>
+      <td><input class="assess-cell" data-col="name" aria-label="이름" value="${text("name")}"></td>
+      <td><input class="assess-cell" data-col="thinker" list="assessThinkers" aria-label="사상가" value="${text("thinker")}"></td>
+      <td><textarea class="assess-cell" data-col="evaluation" rows="1" aria-label="교사 평가">${text("evaluation")}</textarea></td>
+      <td><button type="button" class="assess-follow" data-col="follow" data-value="${follow}" aria-label="팔로우 또는 언팔로우">${follow}</button></td>
+      <td><input class="assess-cell" data-col="follow_thinker" list="assessThinkers" aria-label="팔로우·언팔로우할 사상가" value="${text("follow_thinker")}"></td>
+      <td><textarea class="assess-cell" data-col="reason" rows="1" aria-label="이유">${text("reason")}</textarea></td>
+      <td><textarea class="assess-cell" data-col="content" rows="1" aria-label="그 외 수업 활동">${text("content")}</textarea></td>
+    </tr>`;
+  }
+
+  function assessGrow(el) {
+    if (el.tagName !== "TEXTAREA") return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }
+
+  function assessAddRows(count, startNumber = 0) {
+    const tbody = document.getElementById("assessRows");
+    const html = [];
+    for (let i = 0; i < count; i += 1) html.push(assessRowHtml(startNumber ? { number: startNumber + i } : {}));
+    tbody.insertAdjacentHTML("beforeend", html.join(""));
+  }
+
+  function assessLastNumber() {
+    let last = 0;
+    document.querySelectorAll('#assessRows [data-col="number"]').forEach((el) => {
+      last = Math.max(last, Number(el.value) || 0);
+    });
+    return last;
+  }
+
+  function assessRender() {
+    const subject = assessSubject();
+    const tbody = document.getElementById("assessRows");
+    if (!tbody) return;
+    const inClass = assess.students
+      .filter((s) => s.grade === assess.grade && s.class_num === assess.classNum)
+      .sort((a, b) => a.number - b.number);
+    const rows = inClass.map((s) => ({
+      student_id: s.id,
+      number: s.number,
+      name: s.name,
+      ...assessSns(s, subject),
+      content: s.subjects?.[subject]?.content || s.subjects?.[subject]?.notes || "",
+    }));
+    tbody.innerHTML = rows.map(assessRowHtml).join("");
+    const last = rows.length ? rows[rows.length - 1].number : 0;
+    assessAddRows(rows.length ? 3 : 30, last + 1);
+    requestAnimationFrame(() => tbody.querySelectorAll("textarea").forEach(assessGrow));
+
+    // 반 고르기
+    const classes = new Map();
+    for (const s of assess.students) {
+      if (s.grade !== assess.grade) continue;
+      const item = classes.get(s.class_num) || { total: 0, filled: 0 };
+      item.total += 1;
+      if (assessHasData(assessSns(s, subject))) item.filled += 1;
+      classes.set(s.class_num, item);
+    }
+    if (assess.classNum && !classes.has(assess.classNum)) classes.set(assess.classNum, { total: 0, filled: 0 });
+    const pick = document.getElementById("assessClassPick");
+    pick.innerHTML = [...classes.keys()]
+      .sort((a, b) => a - b)
+      .map((num) => {
+        const item = classes.get(num);
+        const on = num === assess.classNum;
+        return `<button type="button" class="assess-class${on ? " active" : ""}" data-class="${num}" aria-pressed="${on}">${num}반 <span>${item.filled}/${item.total}</span></button>`;
+      })
+      .join("");
+    document.querySelectorAll("#assessGradePick .admin-grade-btn").forEach((btn) => {
+      btn.classList.toggle("active", Number(btn.dataset.grade) === assess.grade);
+    });
+
+    const thinkers = new Set();
+    for (const s of assess.students) {
+      for (const info of Object.values(s.subjects || {})) {
+        const sns = info?.thinker_sns;
+        if (sns?.thinker) thinkers.add(sns.thinker);
+        if (sns?.follow_thinker) thinkers.add(sns.follow_thinker);
+      }
+    }
+    document.getElementById("assessThinkers").innerHTML = [...thinkers]
+      .sort()
+      .map((name) => `<option value="${escapeHtml(name)}"></option>`)
+      .join("");
+
+    const current = classes.get(assess.classNum) || { total: 0, filled: 0 };
+    document.getElementById("assessSummary").textContent = assess.classNum
+      ? `${assess.grade}학년 ${assess.classNum}반 · 입력 ${current.filled}/${current.total}명`
+      : "반을 고르거나 새 반 번호를 넣으세요.";
+    document.getElementById("assessGridWrap").hidden = !assess.classNum;
+    assessSetDirty(false);
+  }
+
+  function assessCollect() {
+    const rows = [];
+    document.querySelectorAll("#assessRows tr").forEach((tr) => {
+      const row = { student_id: tr.dataset.studentId || "" };
+      tr.querySelectorAll("[data-col]").forEach((el) => {
+        row[el.dataset.col] = el.dataset.col === "follow" ? el.dataset.value : el.value.trim();
+      });
+      const hasData = row.thinker || row.evaluation || row.follow_thinker || row.reason || row.content;
+      if (!row.student_id && !row.name && !hasData) return;
+      rows.push(row);
+    });
+    return rows;
+  }
+
+  async function assessSave() {
+    if (!assess.dirty) return true;
+    const subject = assessSubject();
+    if (!subject) {
+      showToast("과목명을 입력하세요.");
+      document.getElementById("assessSubject")?.focus();
+      return false;
+    }
+    const saveBtn = document.getElementById("assessSaveBtn");
+    saveBtn.disabled = true;
+    try {
+      const result = await api("/api/assessments/thinker-sns", {
+        method: "PUT",
+        body: { subject, grade: assess.grade, class_num: assess.classNum, rows: assessCollect() },
+      });
+      localStorage.setItem("sgb_assess_subject", subject);
+      assess.students = result.students || [];
+      const log = document.getElementById("assessErrors");
+      if (result.errors?.length) {
+        log.textContent = result.errors.join("\n");
+        log.hidden = false;
+        showToast(`저장했지만 ${result.errors.length}행은 건너뜀`);
+        assessSetDirty(true);
+        return false;
+      }
+      log.hidden = true;
+      assessRender();
+      showToast(`저장됨 · 새 학생 ${result.created}명, 수정 ${result.updated}명`);
+      loadStudents();
+      loadReviewList();
+      return true;
+    } catch (error) {
+      showToast(error.message);
+      saveBtn.disabled = false;
+      return false;
+    }
+  }
+
+  async function assessSwitchClass(grade, classNum) {
+    if (assess.dirty && !(await assessSave())) return;
+    assess.grade = grade;
+    assess.classNum = classNum;
+    sessionStorage.setItem("sgb_assess_class", `${grade}-${classNum}`);
+    assessRender();
+  }
+
+  async function assessOpen() {
+    if (assess.dirty) return;
+    try {
+      const data = await fetchStudents();
+      assess.students = data.students || [];
+    } catch (error) {
+      showToast(error.message);
+      return;
+    }
+    const subjectInput = document.getElementById("assessSubject");
+    if (!subjectInput.value) {
+      const counts = new Map();
+      for (const s of assess.students) {
+        for (const name of Object.keys(s.subjects || {})) counts.set(name, (counts.get(name) || 0) + 1);
+      }
+      const common = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || "";
+      subjectInput.value = localStorage.getItem("sgb_assess_subject") || common;
+    }
+    if (!assess.loaded) {
+      const [grade, classNum] = (sessionStorage.getItem("sgb_assess_class") || "").split("-").map(Number);
+      if (grade && classNum) {
+        assess.grade = grade;
+        assess.classNum = classNum;
+      } else if (assess.students.length) {
+        const first = [...assess.students].sort((a, b) => a.grade - b.grade || a.class_num - b.class_num)[0];
+        assess.grade = first.grade;
+        assess.classNum = first.class_num;
+      }
+      assess.loaded = true;
+    }
+    assessRender();
+  }
+
+  function assessPaste(event) {
+    const text = event.clipboardData?.getData("text") || "";
+    if (!/[\t\n]/.test(text.trim())) return;
+    const cell = event.target.closest("[data-col]");
+    if (!cell) return;
+    event.preventDefault();
+    const lines = text.replace(/\r/g, "").replace(/\n+$/, "").split("\n");
+    const startCol = ASSESS_COLS.indexOf(cell.dataset.col);
+    const tbody = document.getElementById("assessRows");
+    let tr = cell.closest("tr");
+    for (const line of lines) {
+      if (!tr) {
+        assessAddRows(1);
+        tr = tbody.lastElementChild;
+      }
+      line.split("\t").forEach((value, offset) => {
+        const col = ASSESS_COLS[startCol + offset];
+        const el = col && tr.querySelector(`[data-col="${col}"]`);
+        if (!el) return;
+        const clean = value.trim();
+        if (col === "follow") {
+          const next = /언팔/.test(clean) ? "언팔로우" : "팔로우";
+          el.dataset.value = next;
+          el.textContent = next;
+        } else {
+          el.value = clean;
+          assessGrow(el);
+        }
+      });
+      tr = tr.nextElementSibling;
+    }
+    assessSetDirty(true);
+  }
+
+  (function bindAssess() {
+    const tbody = document.getElementById("assessRows");
+    if (!tbody) return;
+    tbody.addEventListener("input", (event) => {
+      assessGrow(event.target);
+      assessSetDirty(true);
+    });
+    tbody.addEventListener("paste", assessPaste);
+    tbody.addEventListener("click", (event) => {
+      const btn = event.target.closest(".assess-follow");
+      if (!btn) return;
+      const next = btn.dataset.value === "팔로우" ? "언팔로우" : "팔로우";
+      btn.dataset.value = next;
+      btn.textContent = next;
+      assessSetDirty(true);
+    });
+    tbody.addEventListener("keydown", (event) => {
+      // Enter는 같은 열의 아래 칸으로 (긴 글 칸은 Shift+Enter로 줄바꿈)
+      if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+      const cell = event.target.closest("[data-col]");
+      if (!cell || cell.tagName === "BUTTON") return;
+      event.preventDefault();
+      let next = cell.closest("tr").nextElementSibling;
+      if (!next) {
+        assessAddRows(1, assessLastNumber() + 1);
+        next = tbody.lastElementChild;
+      }
+      next.querySelector(`[data-col="${cell.dataset.col}"]`)?.focus();
+    });
+    document.getElementById("assessAddRowBtn").addEventListener("click", () => assessAddRows(5, assessLastNumber() + 1));
+    document.getElementById("assessSaveBtn").addEventListener("click", () => assessSave());
+    document.getElementById("assessRunBtn").addEventListener("click", async () => {
+      if (assess.dirty && !(await assessSave())) return;
+      const input = document.querySelector('input[name="writeSection"][value="세특"]');
+      if (input) {
+        input.checked = true;
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      setWriteMode("class");
+      switchTab("write");
+      window.scrollTo({ top: 0 });
+    });
+    document.getElementById("assessClassPick").addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-class]");
+      if (btn) assessSwitchClass(assess.grade, Number(btn.dataset.class));
+    });
+    document.getElementById("assessGradePick").addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-grade]");
+      if (!btn) return;
+      const grade = Number(btn.dataset.grade);
+      const first = assess.students
+        .filter((s) => s.grade === grade)
+        .map((s) => s.class_num)
+        .sort((a, b) => a - b)[0];
+      assessSwitchClass(grade, first || 0);
+    });
+    document.getElementById("assessNewClassForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const input = document.getElementById("assessNewClass");
+      const num = Number(input.value);
+      if (!Number.isInteger(num) || num <= 0) {
+        showToast("반 번호를 숫자로 넣으세요.");
+        return;
+      }
+      input.value = "";
+      assessSwitchClass(assess.grade, num);
+    });
+    document.getElementById("assessSubject").addEventListener("change", () => {
+      // 입력 중이면 적은 내용을 그대로 두고 새 과목명으로 저장한다.
+      if (!assess.dirty) assessRender();
+    });
+    document.addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s" && currentTab === "assess") {
+        event.preventDefault();
+        assessSave();
+      }
+    });
+    window.addEventListener("beforeunload", (event) => {
+      if (assess.dirty) event.preventDefault();
+    });
+  })();
+
   async function refreshAll(me) {
     await loadSystemInfo(me).catch(() => null);
     const movedDrafts = await uploadBrowserDrafts().catch(() => 0);
@@ -3930,7 +4263,7 @@
     updateWriteSectionUi();
     updateStudentMemoPanels();
     bindCurriculumInputs();
-    const expectedPanels = ["panelWrite", "panelStyle", "panelStudents", "panelReview", "panelInspect"];
+    const expectedPanels = ["panelWrite", "panelStyle", "panelStudents", "panelAssess", "panelReview", "panelInspect"];
     const missing = expectedPanels.filter((id) => !document.getElementById(id));
     if (missing.length) {
       showToast("관리자 UI가 오래됐습니다. 브라우저 캐시를 초기화하고 새로고침하세요.");
