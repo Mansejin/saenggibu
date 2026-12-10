@@ -3856,10 +3856,29 @@
       assessSetDirty(true);
     });
     tbody.addEventListener("keydown", (event) => {
-      // Enter는 같은 열의 아래 칸으로 (긴 글 칸은 Shift+Enter로 줄바꿈)
-      if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+      if (event.isComposing) return;
       const cell = event.target.closest("[data-col]");
-      if (!cell || cell.tagName === "BUTTON") return;
+      if (!cell) return;
+      // 위·아래 화살표는 같은 열의 위·아래 칸으로 (여러 줄 칸은 첫 줄·끝 줄에서만)
+      if ((event.key === "ArrowUp" || event.key === "ArrowDown") && !event.shiftKey && !event.altKey) {
+        const up = event.key === "ArrowUp";
+        if (cell.tagName === "TEXTAREA") {
+          const outside = up ? cell.value.slice(0, cell.selectionStart) : cell.value.slice(cell.selectionEnd);
+          if (outside.includes("\n")) return;
+        }
+        const row = cell.closest("tr");
+        const target = (up ? row.previousElementSibling : row.nextElementSibling)?.querySelector(
+          `[data-col="${cell.dataset.col}"]`
+        );
+        if (!target) return;
+        event.preventDefault();
+        target.focus();
+        if (target.select && target.tagName !== "BUTTON") target.select();
+        return;
+      }
+      // Enter는 같은 열의 아래 칸으로 (긴 글 칸은 Shift+Enter로 줄바꿈)
+      if (event.key !== "Enter" || event.shiftKey) return;
+      if (cell.tagName === "BUTTON") return;
       event.preventDefault();
       let next = cell.closest("tr").nextElementSibling;
       if (!next) {

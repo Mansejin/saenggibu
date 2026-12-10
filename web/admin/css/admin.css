@@ -3675,3 +3675,77 @@ html[data-theme="dark"] .admin-issue-list li.is-ok {
 .admin-import-mode[hidden] {
   display: none;
 }
+
+/* 입력 표 위쪽 줄: 과목명·학년·반을 같은 높이, 같은 모양으로 */
+.assess-setup {
+  --assess-ctl: 44px;
+  align-items: flex-start;
+  gap: 14px 24px;
+  margin-top: 16px;
+}
+
+.assess-setup .admin-field > label,
+.assess-setup .admin-field > .admin-field-label {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.assess-setup input {
+  height: var(--assess-ctl);
+  padding-top: 0;
+  padding-bottom: 0;
+  box-sizing: border-box;
+}
+
+.assess-setup .admin-grade-pick {
+  grid-template-columns: repeat(3, var(--assess-ctl));
+  gap: 6px;
+}
+
+.assess-setup .admin-grade-btn,
+.assess-class,
+.assess-class.is-empty {
+  height: var(--assess-ctl);
+  min-height: 0;
+  min-width: var(--assess-ctl);
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text-secondary);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.assess-class:hover {
+  border-color: var(--blue);
+  color: var(--text);
+}
+
+.assess-class.active {
+  border-color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 14%, var(--card));
+  color: var(--blue);
+}
+
+.assess-class span {
+  font-size: 0.75rem;
+}
+
+.assess-class-pick {
+  gap: 6px;
+}
+
+/* 삭제 칸은 표 바깥 여백처럼 보이게 */
+.assess-col-del {
+  width: 34px;
+}
+
+.assess-grid th.assess-col-del,
+.assess-grid td.assess-del-cell {
+  background: var(--card);
+  border-bottom-color: transparent;
+}
